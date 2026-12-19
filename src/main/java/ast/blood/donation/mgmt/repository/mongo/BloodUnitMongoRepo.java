@@ -3,6 +3,7 @@ package ast.blood.donation.mgmt.repository.mongo;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
+import java.util.logging.Filter;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -10,6 +11,7 @@ import org.bson.Document;
 
 import com.mongodb.MongoClient;
 import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.Filters;
 
 import ast.blood.donation.mgmt.model.BloodUnit;
 import ast.blood.donation.mgmt.repository.BloodUnitRepo;
@@ -28,16 +30,22 @@ public class BloodUnitMongoRepo implements BloodUnitRepo {
 	@Override
 	public List<BloodUnit> findAll() {
 		return StreamSupport.stream(bloodUnitCollection.find().spliterator(), false)
-				.map(d -> new BloodUnit("" + d.get("id"), "" + d.get("donorName"), "" + d.get("bloodType"),
-						(int) d.get("volumeML"), LocalDate.parse("" + d.get("expiryDate"))))
+				.map(this::fromDocumentToBloodUnit)
 				.collect(Collectors.toList());
 
 	}
 
 	@Override
 	public BloodUnit findById(String id) {
-		// TODO Auto-generated method stub
+		Document d = bloodUnitCollection.find(Filters.eq("id", id)).first();
+		if (d != null) 
+			return fromDocumentToBloodUnit(d);
 		return null;
+	}
+	
+	private BloodUnit fromDocumentToBloodUnit(Document d) {
+		return new BloodUnit("" + d.get("id"), "" + d.get("donorName"), "" + d.get("bloodType"),
+				(int) d.get("volumeML"), LocalDate.parse("" + d.get("expiryDate")));
 	}
 
 	@Override

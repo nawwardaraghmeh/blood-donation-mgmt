@@ -81,7 +81,7 @@ public class BloodUnitRepoTest {
 		addTestBloodUnitToDatabse("2", "Swift", "O-", 350, LocalDate.of(2030, 02, 01));
 
 		assertThat(bloodUnitRepo.findById("2"))
-				.isEqualTo(new BloodUnit("1", "Robin", "AB+", 450, LocalDate.of(2030, 01, 01)));
+				.isEqualTo(new BloodUnit("2", "Swift", "O-", 350, LocalDate.of(2030, 02, 01)));
 	}
 
 	private void addTestBloodUnitToDatabse(String id, String donorName, String bloodType, int volumeML,
