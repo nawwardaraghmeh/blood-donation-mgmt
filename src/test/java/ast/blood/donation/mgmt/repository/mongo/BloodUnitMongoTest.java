@@ -24,7 +24,7 @@ import ast.blood.donation.mgmt.model.BloodUnit;
 import de.bwaldvogel.mongo.MongoServer;
 import de.bwaldvogel.mongo.backend.memory.MemoryBackend;
 
-public class BloodUnitRepoTest {
+public class BloodUnitMongoTest {
 	private static MongoServer server;
 	private static InetSocketAddress serverAddress;
 
@@ -93,7 +93,7 @@ public class BloodUnitRepoTest {
 		bloodUnitRepo.save(bloodUnit);
 		assertThat(readAllBloodUnitsFromDatabase()).containsExactly(bloodUnit);
 	}
-	
+
 	@Test
 	public void testDelete() {
 		addTestBloodUnitToDatabse("1", "Robin", "AB+", 450, LocalDate.of(2030, 01, 01));
