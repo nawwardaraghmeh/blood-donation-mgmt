@@ -1,9 +1,7 @@
 package ast.blood.donation.mgmt.repository.mongo;
 
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.List;
-import java.util.logging.Filter;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 

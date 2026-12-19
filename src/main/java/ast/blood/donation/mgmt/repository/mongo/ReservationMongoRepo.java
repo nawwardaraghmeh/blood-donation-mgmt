@@ -1,6 +1,5 @@
 package ast.blood.donation.mgmt.repository.mongo;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -9,6 +8,7 @@ import org.bson.Document;
 
 import com.mongodb.MongoClient;
 import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.Filters;
 
 import ast.blood.donation.mgmt.model.Reservation;
 import ast.blood.donation.mgmt.repository.ReservationRepo;
@@ -36,7 +36,10 @@ public class ReservationMongoRepo implements ReservationRepo {
 
 	@Override
 	public Reservation findByBloodUnitId(String bloodUnitId) {
-		// TODO Auto-generated method stub
+		Document d = reservationCollection.find(Filters.eq("bloodUnitId", bloodUnitId)).first();
+		
+		if(d != null)
+			return fromDocumentToReservation(d);
 		return null;
 	}
 
