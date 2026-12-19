@@ -1,5 +1,6 @@
 package ast.blood.donation.mgmt.repository.mongo;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.bson.Document;
@@ -14,7 +15,7 @@ public class BloodUnitMongoRepo implements BloodUnitRepo {
 
 	public static final String DB_NAME = "donationMGMT";
 	public static final String COLLECTION_NAME = "bloodUnit";
-
+	
 	private MongoCollection<Document> bloodUnitCollection;
 
 	public BloodUnitMongoRepo(MongoClient client) {
@@ -23,8 +24,7 @@ public class BloodUnitMongoRepo implements BloodUnitRepo {
 
 	@Override
 	public List<BloodUnit> findAll() {
-		// TODO Auto-generated method stub
-		return null;
+		return Collections.emptyList();
 	}
 
 	@Override
