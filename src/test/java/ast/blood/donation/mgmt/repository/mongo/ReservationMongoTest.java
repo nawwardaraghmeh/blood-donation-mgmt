@@ -3,6 +3,9 @@ package ast.blood.donation.mgmt.repository.mongo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.InetSocketAddress;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import org.bson.Document;
 import org.junit.After;
@@ -61,8 +64,8 @@ public class ReservationMongoTest {
 
 	@Test
 	public void testFindAllWhenDatabaseIsNotEmpty() {
-		addTestReservationToDatabse("res1", "1", "ward1");
-		addTestReservationToDatabse("res2", "2", "ward2");
+		addTestReservationToDatabase("res1", "1", "ward1");
+		addTestReservationToDatabase("res2", "2", "ward2");
 
 		assertThat(reservationRepo.findAll()).containsExactly(new Reservation("res1", "1", "ward1"),
 				new Reservation("res2", "2", "ward2"));
@@ -76,14 +79,34 @@ public class ReservationMongoTest {
 
 	@Test
 	public void testFindByBloodUnitIdFound() {
-		addTestReservationToDatabse("res1", "1", "ward1");
-		addTestReservationToDatabse("res2", "2", "ward2");
+		addTestReservationToDatabase("res1", "1", "ward1");
+		addTestReservationToDatabase("res2", "2", "ward2");
 
 		assertThat(reservationRepo.findByBloodUnitId("2")).isEqualTo(new Reservation("res2", "2", "ward2"));
 	}
 
-	private void addTestReservationToDatabse(String id, String bloodUnitId, String requestingWardName) {
+	@Test
+	public void testSave() {
+		Reservation reservation = new Reservation("res1", "1", "ward1");
+		reservationRepo.save(reservation);
+		assertThat(readAllReservationsFromDatabase()).containsExactly(reservation);
+	}
+
+	@Test
+	public void testDelete() {
+		addTestReservationToDatabase("res1", "1", "ward1");
+		reservationRepo.deleteById("res1");
+		assertThat(readAllReservationsFromDatabase()).isEmpty();
+	}
+
+	private void addTestReservationToDatabase(String id, String bloodUnitId, String requestingWardName) {
 		reservationCollection.insertOne(new Document().append("id", id).append("bloodUnitId", bloodUnitId)
 				.append("requestingWardName", requestingWardName));
+	}
+
+	private List<Reservation> readAllReservationsFromDatabase() {
+		return StreamSupport.stream(reservationCollection.find().spliterator(), false).map(
+				d -> new Reservation(d.getString("id"), d.getString("bloodUnitId"), d.getString("requestingWardName")))
+				.collect(Collectors.toList());
 	}
 }
