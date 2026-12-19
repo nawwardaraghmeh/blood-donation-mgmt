@@ -59,7 +59,7 @@ public class ReservationMongoTest {
 
 	@Test
 	public void testFindAllWhenDatabaseIsEmpty() {
-		assertThat(reservationRepo.findAll().isEmpty());
+		assertThat(reservationRepo.findAll()).isEmpty();
 	}
 
 	@Test

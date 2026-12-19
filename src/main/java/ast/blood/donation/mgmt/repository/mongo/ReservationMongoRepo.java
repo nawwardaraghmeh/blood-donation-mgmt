@@ -14,22 +14,22 @@ import ast.blood.donation.mgmt.model.Reservation;
 import ast.blood.donation.mgmt.repository.ReservationRepo;
 
 public class ReservationMongoRepo implements ReservationRepo {
-	
+
 	public static final String DB_NAME = "donationMGMT";
 	public static final String COLLECTION_NAME = "reservation";
 
 	private MongoCollection<Document> reservationCollection;
-	
+
 	public ReservationMongoRepo(MongoClient client) {
 		reservationCollection = client.getDatabase(DB_NAME).getCollection(COLLECTION_NAME);
 	}
 
 	@Override
 	public List<Reservation> findAll() {
-		return StreamSupport.stream(reservationCollection.find().spliterator(), false).map(this::fromDocumentToReservation)
-				.collect(Collectors.toList());
+		return StreamSupport.stream(reservationCollection.find().spliterator(), false)
+				.map(this::fromDocumentToReservation).collect(Collectors.toList());
 	}
-	
+
 	private Reservation fromDocumentToReservation(Document d) {
 		return new Reservation("" + d.get("id"), "" + d.get("bloodUnitId"), "" + d.get("requestingWardName"));
 	}
@@ -37,22 +37,22 @@ public class ReservationMongoRepo implements ReservationRepo {
 	@Override
 	public Reservation findByBloodUnitId(String bloodUnitId) {
 		Document d = reservationCollection.find(Filters.eq("bloodUnitId", bloodUnitId)).first();
-		
-		if(d != null)
+
+		if (d != null)
 			return fromDocumentToReservation(d);
 		return null;
 	}
 
 	@Override
 	public void save(Reservation reservation) {
-		// TODO Auto-generated method stub
-		
+		reservationCollection.insertOne(
+				new Document().append("id", reservation.getId()).append("bloodUnitId", reservation.getBloodUnitId())
+						.append("requestingWardName", reservation.getRequestingWardName()));
 	}
 
 	@Override
 	public void deleteById(String id) {
-		// TODO Auto-generated method stub
-		
+		reservationCollection.deleteOne(Filters.eq("id", id));
 	}
 
 }
