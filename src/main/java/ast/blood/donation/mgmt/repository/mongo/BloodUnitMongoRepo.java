@@ -29,8 +29,7 @@ public class BloodUnitMongoRepo implements BloodUnitRepo {
 
 	@Override
 	public List<BloodUnit> findAll() {
-		return StreamSupport.stream(bloodUnitCollection.find().spliterator(), false)
-				.map(this::fromDocumentToBloodUnit)
+		return StreamSupport.stream(bloodUnitCollection.find().spliterator(), false).map(this::fromDocumentToBloodUnit)
 				.collect(Collectors.toList());
 
 	}
@@ -38,11 +37,11 @@ public class BloodUnitMongoRepo implements BloodUnitRepo {
 	@Override
 	public BloodUnit findById(String id) {
 		Document d = bloodUnitCollection.find(Filters.eq("id", id)).first();
-		if (d != null) 
+		if (d != null)
 			return fromDocumentToBloodUnit(d);
 		return null;
 	}
-	
+
 	private BloodUnit fromDocumentToBloodUnit(Document d) {
 		return new BloodUnit("" + d.get("id"), "" + d.get("donorName"), "" + d.get("bloodType"),
 				(int) d.get("volumeML"), LocalDate.parse("" + d.get("expiryDate")));
@@ -50,8 +49,9 @@ public class BloodUnitMongoRepo implements BloodUnitRepo {
 
 	@Override
 	public void save(BloodUnit bloodUnit) {
-		// TODO Auto-generated method stub
-
+		bloodUnitCollection.insertOne(new Document().append("id", bloodUnit.getId())
+				.append("donorName", bloodUnit.getDonorName()).append("bloodType", bloodUnit.getBloodType())
+				.append("volumeML", bloodUnit.getVolumeML()).append("expiryDate", bloodUnit.getExpiryDate().toString()));
 	}
 
 	@Override
