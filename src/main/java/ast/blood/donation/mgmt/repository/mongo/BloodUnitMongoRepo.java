@@ -56,7 +56,7 @@ public class BloodUnitMongoRepo implements BloodUnitRepo {
 
 	@Override
 	public void deleteById(String id) {
-		// TODO Auto-generated method stub
+		bloodUnitCollection.deleteOne(Filters.eq("id", id));
 
 	}
 
