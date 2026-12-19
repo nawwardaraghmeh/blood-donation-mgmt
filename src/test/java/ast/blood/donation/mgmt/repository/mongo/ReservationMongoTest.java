@@ -55,4 +55,25 @@ public class ReservationMongoTest {
 	public void close() {
 		client.close();
 	}
+	
+	@Test
+	public void testFindAllWhenDatabaseIsEmpty() {
+		assertThat(reservationRepo.findAll().isEmpty());
+	}
+
+	@Test
+	public void testFindAllWhenDatabaseIsNotEmpty() {
+		addTestReservationToDatabse("res1", "1", "ward1");
+		addTestReservationToDatabse("res2", "2", "ward2");
+
+		assertThat(reservationRepo.findAll()).containsExactly(
+				new Reservation("res1", "1", "ward1"),
+				new Reservation("res2", "2", "ward2"));
+
+	}
+
+	private void addTestReservationToDatabse(String id, String bloodUnitId, String requestingWardName) {
+		reservationCollection.insertOne(new Document().append("id", id).append("bloodUnitId", bloodUnitId)
+				.append("requestingWardName", requestingWardName));
+	}
 }
