@@ -1,5 +1,7 @@
 package ast.blood.donation.mgmt.repository.mongo;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.net.InetSocketAddress;
 
 import org.bson.Document;
@@ -7,6 +9,7 @@ import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.BeforeClass;
+import org.junit.Test;
 
 import com.mongodb.MongoClient;
 import com.mongodb.ServerAddress;
@@ -47,5 +50,10 @@ public class BloodUnitRepoTest {
 	@After
 	public void close() {
 		client.close();
+	}
+	
+	@Test
+	public void testFindAllWhenDatabaseIsEmpty() {
+		assertThat(bloodUnitRepo.findAll().isEmpty());
 	}
 }
