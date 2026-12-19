@@ -3,6 +3,7 @@ package ast.blood.donation.mgmt.repository.mongo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.InetSocketAddress;
+import java.time.LocalDate;
 
 import org.bson.Document;
 import org.junit.After;
@@ -16,6 +17,7 @@ import com.mongodb.ServerAddress;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 
+import ast.blood.donation.mgmt.model.BloodUnit;
 import de.bwaldvogel.mongo.MongoServer;
 import de.bwaldvogel.mongo.backend.memory.MemoryBackend;
 
@@ -51,9 +53,26 @@ public class BloodUnitRepoTest {
 	public void close() {
 		client.close();
 	}
-	
+
 	@Test
 	public void testFindAllWhenDatabaseIsEmpty() {
 		assertThat(bloodUnitRepo.findAll().isEmpty());
+	}
+
+	@Test
+	public void testFindAllWhenDatabaseIsNotEmpty() {
+		addTestBloodUnitToDatabse("1", "Robin", "AB+", 450, LocalDate.of(2030, 01, 01));
+		addTestBloodUnitToDatabse("2", "Swift", "O-", 350, LocalDate.of(2030, 02, 01));
+		
+		assertThat(bloodUnitRepo.findAll())
+		.containsExactly(new BloodUnit("1", "Robin", "AB+", 450, LocalDate.of(2030, 01, 01)),
+				new BloodUnit("2", "Swift", "O-", 350, LocalDate.of(2030, 02, 01)));
+		
+	}
+
+	private void addTestBloodUnitToDatabse(String id, String donorName, String bloodType, int volumeML,
+			LocalDate expiryDate) {
+		bloodUnitCollection.insertOne(new Document().append("id", id).append("donorName", donorName)
+				.append("bloodType", bloodType).append("volmeML", volumeML).append("expiryDate", expiryDate));
 	}
 }
