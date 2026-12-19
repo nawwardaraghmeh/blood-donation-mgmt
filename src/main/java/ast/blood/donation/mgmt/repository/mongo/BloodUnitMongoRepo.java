@@ -1,0 +1,48 @@
+package ast.blood.donation.mgmt.repository.mongo;
+
+import java.util.List;
+
+import org.bson.Document;
+
+import com.mongodb.MongoClient;
+import com.mongodb.client.MongoCollection;
+
+import ast.blood.donation.mgmt.model.BloodUnit;
+import ast.blood.donation.mgmt.repository.BloodUnitRepo;
+
+public class BloodUnitMongoRepo implements BloodUnitRepo {
+
+	public static final String DB_NAME = "donationMGMT";
+	public static final String COLLECTION_NAME = "bloodUnit";
+
+	private MongoCollection<Document> bloodUnitCollection;
+
+	public BloodUnitMongoRepo(MongoClient client) {
+		bloodUnitCollection = client.getDatabase(DB_NAME).getCollection(COLLECTION_NAME);
+	}
+
+	@Override
+	public List<BloodUnit> findAll() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public BloodUnit findById(String id) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public void save(BloodUnit bloodUnit) {
+		// TODO Auto-generated method stub
+
+	}
+
+	@Override
+	public void deleteById(String id) {
+		// TODO Auto-generated method stub
+
+	}
+
+}
