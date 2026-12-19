@@ -73,6 +73,6 @@ public class BloodUnitRepoTest {
 	private void addTestBloodUnitToDatabse(String id, String donorName, String bloodType, int volumeML,
 			LocalDate expiryDate) {
 		bloodUnitCollection.insertOne(new Document().append("id", id).append("donorName", donorName)
-				.append("bloodType", bloodType).append("volmeML", volumeML).append("expiryDate", expiryDate));
+				.append("bloodType", bloodType).append("volumeML", volumeML).append("expiryDate", expiryDate.toString()));
 	}
 }

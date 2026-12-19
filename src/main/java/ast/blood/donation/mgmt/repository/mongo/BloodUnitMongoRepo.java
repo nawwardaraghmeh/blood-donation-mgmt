@@ -1,7 +1,10 @@
 package ast.blood.donation.mgmt.repository.mongo;
 
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import org.bson.Document;
 
@@ -15,7 +18,7 @@ public class BloodUnitMongoRepo implements BloodUnitRepo {
 
 	public static final String DB_NAME = "donationMGMT";
 	public static final String COLLECTION_NAME = "bloodUnit";
-	
+
 	private MongoCollection<Document> bloodUnitCollection;
 
 	public BloodUnitMongoRepo(MongoClient client) {
@@ -24,7 +27,11 @@ public class BloodUnitMongoRepo implements BloodUnitRepo {
 
 	@Override
 	public List<BloodUnit> findAll() {
-		return Collections.emptyList();
+		return StreamSupport.stream(bloodUnitCollection.find().spliterator(), false)
+				.map(d -> new BloodUnit("" + d.get("id"), "" + d.get("donorName"), "" + d.get("bloodType"),
+						(int) d.get("volumeML"), LocalDate.parse("" + d.get("expiryDate"))))
+				.collect(Collectors.toList());
+
 	}
 
 	@Override
