@@ -3,6 +3,10 @@ package ast.blood.donation.mgmt.repository.mongo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.InetSocketAddress;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import org.bson.Document;
 import org.junit.After;
@@ -16,6 +20,7 @@ import com.mongodb.ServerAddress;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 
+import ast.blood.donation.mgmt.model.BloodUnit;
 import ast.blood.donation.mgmt.model.Reservation;
 import de.bwaldvogel.mongo.MongoServer;
 import de.bwaldvogel.mongo.backend.memory.MemoryBackend;
@@ -82,8 +87,28 @@ public class ReservationMongoTest {
 		assertThat(reservationRepo.findByBloodUnitId("2")).isEqualTo(new Reservation("res2", "2", "ward2"));
 	}
 
+	@Test
+	public void testSave() {
+		Reservation reservation = new Reservation("res1", "1", "ward1");
+		reservationRepo.save(reservation);
+		assertThat(readAllReservationsFromDatabase()).containsExactly(reservation);
+	}
+
+	@Test
+	public void testDelete() {
+		addTestReservationToDatabse("res1", "1", "ward1");
+		reservationRepo.deleteById("res1");
+		assertThat(readAllReservationsFromDatabase()).isEmpty();
+	}
+
 	private void addTestReservationToDatabse(String id, String bloodUnitId, String requestingWardName) {
 		reservationCollection.insertOne(new Document().append("id", id).append("bloodUnitId", bloodUnitId)
 				.append("requestingWardName", requestingWardName));
+	}
+
+	private List<Reservation> readAllReservationsFromDatabase() {
+		return StreamSupport.stream(reservationCollection.find().spliterator(), false)
+				.map(d -> new Reservation("" + d.get("id"), "" + d.get("BloodUnitId"), "" + d.get("requestingWardId")))
+				.collect(Collectors.toList());
 	}
 }
