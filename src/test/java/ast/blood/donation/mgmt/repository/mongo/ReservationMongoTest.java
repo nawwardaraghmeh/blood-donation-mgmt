@@ -55,7 +55,7 @@ public class ReservationMongoTest {
 	public void close() {
 		client.close();
 	}
-	
+
 	@Test
 	public void testFindAllWhenDatabaseIsEmpty() {
 		assertThat(reservationRepo.findAll().isEmpty());
@@ -66,10 +66,22 @@ public class ReservationMongoTest {
 		addTestReservationToDatabse("res1", "1", "ward1");
 		addTestReservationToDatabse("res2", "2", "ward2");
 
-		assertThat(reservationRepo.findAll()).containsExactly(
-				new Reservation("res1", "1", "ward1"),
+		assertThat(reservationRepo.findAll()).containsExactly(new Reservation("res1", "1", "ward1"),
 				new Reservation("res2", "2", "ward2"));
 
+	}
+
+	@Test
+	public void testFindByBloodUnitIdNotFound() {
+		assertThat(reservationRepo.findByBloodUnitId("1")).isNull();
+	}
+
+	@Test
+	public void testFindByBloodUnitIdFound() {
+		addTestReservationToDatabse("res1", "1", "ward1");
+		addTestReservationToDatabse("res2", "2", "ward2");
+
+		assertThat(reservationRepo.findByBloodUnitId("2")).isEqualTo(new Reservation("res2", "2", "ward2"));
 	}
 
 	private void addTestReservationToDatabse(String id, String bloodUnitId, String requestingWardName) {
