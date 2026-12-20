@@ -1,6 +1,7 @@
 package ast.blood.donation.mgmt.controller;
 
 import java.util.List;
+import java.time.LocalDate;
 import java.util.Collections;
 
 import static java.util.Arrays.asList;
@@ -60,7 +61,7 @@ public class BloodMGMTControllerTest {
 
 	@Test
 	public void testAllReservedBloodUnits() {
-		BloodUnit bloodUnit = new BloodUnit();
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "AB+", 350, LocalDate.of(2030, 02, 02));
 		Reservation reservation = new Reservation("1", bloodUnit.getId(), "ward1");
 
 		List<BloodUnit> bloodUnits = asList(bloodUnit);
