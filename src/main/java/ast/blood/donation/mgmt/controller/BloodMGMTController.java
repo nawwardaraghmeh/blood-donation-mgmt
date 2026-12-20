@@ -57,8 +57,12 @@ public class BloodMGMTController {
 	}
 
 	public void deleteBloodUnit(BloodUnit bloodUnit) {
+		if (bloodUnitRepo.findById(bloodUnit.getId()) == null) {
+			bloodMGMTView.showError("No existing blood unit with id " + bloodUnit.getId(), bloodUnit);
+			return;
+		}
+
 		bloodUnitRepo.deleteById(bloodUnit.getId());
 		bloodMGMTView.bloodUnitRemoved(bloodUnit);
 	}
-
 }
