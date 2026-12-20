@@ -1,5 +1,10 @@
 package ast.blood.donation.mgmt.controller;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import ast.blood.donation.mgmt.model.BloodUnit;
+import ast.blood.donation.mgmt.model.Reservation;
 import ast.blood.donation.mgmt.repository.BloodUnitRepo;
 import ast.blood.donation.mgmt.repository.ReservationRepo;
 import ast.blood.donation.mgmt.view.BloodMGMTView;
@@ -22,8 +27,21 @@ public class BloodMGMTController {
 	}
 
 	public void allReservedBloodUnits() {
-		// TODO Auto-generated method stub
-		
+		List<BloodUnit> bloodUnits = bloodUnitRepo.findAll();
+		List<Reservation> reservations = reservationRepo.findAll();
+
+		List<BloodUnit> reservedBloodUnits = new ArrayList<>();
+
+		for (BloodUnit bloodUnit : bloodUnits) {
+			for (Reservation reservation : reservations) {
+				if (bloodUnit.getId().equals(reservation.getBloodUnitId())) {
+					reservedBloodUnits.add(bloodUnit);
+					break;
+				}
+			}
+		}
+
+		bloodMGMTView.showReservedBloodUnits(reservedBloodUnits);
 	}
 
 }
