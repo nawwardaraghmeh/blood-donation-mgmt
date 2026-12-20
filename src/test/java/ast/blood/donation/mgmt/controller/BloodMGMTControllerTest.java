@@ -156,7 +156,7 @@ public class BloodMGMTControllerTest {
 
 		bloodMGMTController.newReservation(reservation);
 
-		verify(bloodMGMTView).showError("Blood unit with id BU1 is already reserved", null);
+		verify(bloodMGMTView).showError("Blood unit with id 1 is already reserved", null);
 
 		verifyNoMoreInteractions(ignoreStubs(reservationRepo));
 	}

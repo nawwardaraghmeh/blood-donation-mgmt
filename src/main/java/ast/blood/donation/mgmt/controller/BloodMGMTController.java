@@ -67,6 +67,14 @@ public class BloodMGMTController {
 	}
 
 	public void newReservation(Reservation reservation) {
+		Reservation existingReservation = reservationRepo.findByBloodUnitId(reservation.getBloodUnitId());
+
+		if (existingReservation != null) {
+			bloodMGMTView.showError("Blood unit with id " + reservation.getBloodUnitId() + " is already reserved",
+					null);
+			return;
+		}
+
 		reservationRepo.save(reservation);
 		bloodMGMTView.reservationAdded(reservation);
 	}
