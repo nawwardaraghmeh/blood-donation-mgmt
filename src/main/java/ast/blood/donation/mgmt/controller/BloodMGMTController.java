@@ -44,4 +44,9 @@ public class BloodMGMTController {
 		bloodMGMTView.showReservedBloodUnits(reservedBloodUnits);
 	}
 
+	public void newBloodUnit(BloodUnit bloodUnit) {
+		// TODO Auto-generated method stub
+		
+	}
+
 }

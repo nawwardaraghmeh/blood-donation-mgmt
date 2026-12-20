@@ -11,8 +11,12 @@ import static org.mockito.Mockito.verify;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import static org.mockito.Mockito.inOrder;
+
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
 import ast.blood.donation.mgmt.model.BloodUnit;
@@ -73,6 +77,19 @@ public class BloodMGMTControllerTest {
 		bloodMGMTController.allReservedBloodUnits();
 
 		verify(bloodMGMTView).showReservedBloodUnits(bloodUnits);
+	}
+
+	@Test
+	public void testNewBloodUnitWhenBloodUnitDoesNotAlreadyExist() {
+		BloodUnit bloodUnit = new BloodUnit("2", "Swift", "O-", 450, LocalDate.of(2030, 01, 01));
+
+		when(bloodUnitRepo.findById(bloodUnit.getId())).thenReturn(null);
+
+		bloodMGMTController.newBloodUnit(bloodUnit);
+
+		InOrder inOrder = inOrder(bloodUnitRepo, bloodMGMTView);
+		inOrder.verify(bloodUnitRepo).save(bloodUnit);
+		inOrder.verify(bloodMGMTView).bloodUnitAdded(bloodUnit);
 	}
 
 }
