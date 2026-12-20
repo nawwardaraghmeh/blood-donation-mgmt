@@ -45,8 +45,8 @@ public class BloodMGMTController {
 	}
 
 	public void newBloodUnit(BloodUnit bloodUnit) {
-		// TODO Auto-generated method stub
-		
+		bloodUnitRepo.save(bloodUnit);
+		bloodMGMTView.bloodUnitAdded(bloodUnit);
 	}
 
 }
