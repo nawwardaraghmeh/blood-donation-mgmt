@@ -11,7 +11,7 @@ public interface BloodMGMTView {
 
 	void showReservedBloodUnits(List<BloodUnit> bloodUnits);
 
-	void showError(String message);
+	void showError(String message, BloodUnit bloodUnit);
 
 	void bloodUnitAdded(BloodUnit bloodUnit);
 

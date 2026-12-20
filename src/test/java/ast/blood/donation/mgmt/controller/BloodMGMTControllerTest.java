@@ -16,8 +16,9 @@ import static org.mockito.Mockito.inOrder;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import static org.mockito.Mockito.ignoreStubs;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import ast.blood.donation.mgmt.model.BloodUnit;
 import ast.blood.donation.mgmt.model.Reservation;
@@ -90,6 +91,20 @@ public class BloodMGMTControllerTest {
 		InOrder inOrder = inOrder(bloodUnitRepo, bloodMGMTView);
 		inOrder.verify(bloodUnitRepo).save(bloodUnit);
 		inOrder.verify(bloodMGMTView).bloodUnitAdded(bloodUnit);
+	}
+
+	@Test
+	public void testNewBloodUnitWhenBloodUnitAlreadyExists() {
+		BloodUnit bloodUnitToAdd = new BloodUnit("1", "Robin", "AB+", 350, LocalDate.of(2030, 02, 02));
+		BloodUnit existingBloodUnit = new BloodUnit("1", "Ramiz", "O+", 350, LocalDate.of(2030, 02, 01));
+
+		when(bloodUnitRepo.findById(bloodUnitToAdd.getId())).thenReturn(existingBloodUnit);
+
+		bloodMGMTController.newBloodUnit(bloodUnitToAdd);
+
+		verify(bloodMGMTView).showError("Already existing blood unit with id 1", existingBloodUnit);
+
+		verifyNoMoreInteractions(ignoreStubs(bloodUnitRepo));
 	}
 
 }
