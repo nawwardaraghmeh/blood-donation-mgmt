@@ -161,4 +161,30 @@ public class BloodMGMTControllerTest {
 		verifyNoMoreInteractions(ignoreStubs(reservationRepo));
 	}
 
+	@Test
+	public void testDeleteReservationWhenReservationExists() {
+		Reservation reservation = new Reservation("res1", "1", "ward1");
+
+		when(reservationRepo.findByBloodUnitId("1")).thenReturn(reservation);
+
+		bloodMGMTController.deleteReservation(reservation);
+
+		InOrder inOrder = inOrder(reservationRepo, bloodMGMTView);
+		inOrder.verify(reservationRepo).deleteById("1");
+		inOrder.verify(bloodMGMTView).reservationRemoved(reservation);
+	}
+
+	@Test
+	public void testDeleteReservationWhenReservationDoesNotExist() {
+		Reservation reservation = new Reservation("res1", "1", "ward1");
+
+		when(reservationRepo.findByBloodUnitId("1")).thenReturn(null);
+
+		bloodMGMTController.deleteReservation(reservation);
+
+		verify(bloodMGMTView).showError("No existing reservation for blood unit with id 1", null);
+
+		verifyNoMoreInteractions(ignoreStubs(reservationRepo));
+	}
+
 }

@@ -78,4 +78,9 @@ public class BloodMGMTController {
 		reservationRepo.save(reservation);
 		bloodMGMTView.reservationAdded(reservation);
 	}
+
+	public void deleteReservation(Reservation reservation) {
+		// TODO Auto-generated method stub
+		
+	}
 }
