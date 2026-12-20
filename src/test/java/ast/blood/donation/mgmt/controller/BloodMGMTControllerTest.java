@@ -1,11 +1,20 @@
 package ast.blood.donation.mgmt.controller;
 
+import java.util.List;
+import java.util.Collections;
+
+import static java.util.Arrays.asList;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import ast.blood.donation.mgmt.model.BloodUnit;
 import ast.blood.donation.mgmt.repository.BloodUnitRepo;
 import ast.blood.donation.mgmt.repository.ReservationRepo;
 import ast.blood.donation.mgmt.view.BloodMGMTView;
@@ -34,6 +43,18 @@ public class BloodMGMTControllerTest {
 	@After
 	public void releaseMocks() throws Exception {
 		closeable.close();
+	}
+
+	@Test
+	public void testAllAvailableBloodUnits() {
+		List<BloodUnit> bloodUnits = asList(new BloodUnit());
+
+		when(bloodUnitRepo.findAll()).thenReturn(bloodUnits);
+		when(reservationRepo.findAll()).thenReturn(Collections.emptyList());
+
+		bloodMGMTController.allAvailableBloodUnits();
+
+		verify(bloodMGMTView).showAvailableBloodUnits(bloodUnits);
 	}
 
 }
