@@ -56,4 +56,9 @@ public class BloodMGMTController {
 		bloodMGMTView.bloodUnitAdded(bloodUnit);
 	}
 
+	public void deleteBloodUnit(BloodUnit bloodUnit) {
+		// TODO Auto-generated method stub
+		
+	}
+
 }
