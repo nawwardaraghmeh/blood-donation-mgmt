@@ -80,7 +80,14 @@ public class BloodMGMTController {
 	}
 
 	public void deleteReservation(Reservation reservation) {
-		// TODO Auto-generated method stub
-		
+		if (reservationRepo.findByBloodUnitId(reservation.getBloodUnitId()) == null) {
+
+			bloodMGMTView.showError("No existing reservation for blood unit with id " + reservation.getBloodUnitId(),
+					null);
+			return;
+		}
+
+		reservationRepo.deleteById(reservation.getId());
+		bloodMGMTView.reservationRemoved(reservation);
 	}
 }
