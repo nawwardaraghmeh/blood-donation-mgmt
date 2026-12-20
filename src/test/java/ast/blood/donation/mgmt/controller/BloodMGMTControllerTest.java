@@ -120,4 +120,17 @@ public class BloodMGMTControllerTest {
 		inOrder.verify(bloodMGMTView).bloodUnitRemoved(bloodUnitToDelete);
 	}
 
+	@Test
+	public void testDeleteBloodUnitWhenBloodUnitDoesNotExist() {
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "AB+", 350, LocalDate.of(2030, 02, 02));
+
+		when(bloodUnitRepo.findById("1")).thenReturn(null);
+
+		bloodMGMTController.deleteBloodUnit(bloodUnit);
+
+		verify(bloodMGMTView).showError("No existing blood unit with id 1", bloodUnit);
+
+		verifyNoMoreInteractions(ignoreStubs(bloodUnitRepo));
+	}
+
 }
