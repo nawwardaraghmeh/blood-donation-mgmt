@@ -65,4 +65,9 @@ public class BloodMGMTController {
 		bloodUnitRepo.deleteById(bloodUnit.getId());
 		bloodMGMTView.bloodUnitRemoved(bloodUnit);
 	}
+
+	public void newReservation(Reservation reservation) {
+		// TODO Auto-generated method stub
+		
+	}
 }

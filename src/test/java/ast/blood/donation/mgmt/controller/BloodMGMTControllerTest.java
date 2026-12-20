@@ -133,4 +133,17 @@ public class BloodMGMTControllerTest {
 		verifyNoMoreInteractions(ignoreStubs(bloodUnitRepo));
 	}
 
+	@Test
+	public void testNewReservationWhenBloodUnitIsAvailable() {
+		Reservation reservation = new Reservation("res1", "1", "ward1");
+
+		when(reservationRepo.findByBloodUnitId("1")).thenReturn(null);
+
+		bloodMGMTController.newReservation(reservation);
+
+		InOrder inOrder = inOrder(reservationRepo, bloodMGMTView);
+		inOrder.verify(reservationRepo).save(reservation);
+		inOrder.verify(bloodMGMTView).reservationAdded(reservation);
+	}
+
 }
