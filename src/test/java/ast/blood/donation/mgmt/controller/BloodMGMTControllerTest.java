@@ -146,4 +146,19 @@ public class BloodMGMTControllerTest {
 		inOrder.verify(bloodMGMTView).reservationAdded(reservation);
 	}
 
+	@Test
+	public void testNewReservationWhenBloodUnitIsAlreadyReserved() {
+		Reservation reservation = new Reservation("res2", "1", "ward2");
+
+		Reservation existingReservation = new Reservation("res1", "1", "ward1");
+
+		when(reservationRepo.findByBloodUnitId("1")).thenReturn(existingReservation);
+
+		bloodMGMTController.newReservation(reservation);
+
+		verify(bloodMGMTView).showError("Blood unit with id BU1 is already reserved", null);
+
+		verifyNoMoreInteractions(ignoreStubs(reservationRepo));
+	}
+
 }
