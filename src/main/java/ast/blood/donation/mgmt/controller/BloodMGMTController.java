@@ -45,6 +45,13 @@ public class BloodMGMTController {
 	}
 
 	public void newBloodUnit(BloodUnit bloodUnit) {
+		BloodUnit existingBloodUnit = bloodUnitRepo.findById(bloodUnit.getId());
+
+		if (existingBloodUnit != null) {
+			bloodMGMTView.showError("Already existing blood unit with id " + bloodUnit.getId(), existingBloodUnit);
+			return;
+		}
+
 		bloodUnitRepo.save(bloodUnit);
 		bloodMGMTView.bloodUnitAdded(bloodUnit);
 	}
