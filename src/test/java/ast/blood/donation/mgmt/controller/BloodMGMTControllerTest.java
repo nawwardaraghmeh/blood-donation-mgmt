@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import ast.blood.donation.mgmt.model.BloodUnit;
+import ast.blood.donation.mgmt.model.Reservation;
 import ast.blood.donation.mgmt.repository.BloodUnitRepo;
 import ast.blood.donation.mgmt.repository.ReservationRepo;
 import ast.blood.donation.mgmt.view.BloodMGMTView;
@@ -55,6 +56,22 @@ public class BloodMGMTControllerTest {
 		bloodMGMTController.allAvailableBloodUnits();
 
 		verify(bloodMGMTView).showAvailableBloodUnits(bloodUnits);
+	}
+
+	@Test
+	public void testAllReservedBloodUnits() {
+		BloodUnit bloodUnit = new BloodUnit();
+		Reservation reservation = new Reservation("1", bloodUnit.getId(), "ward1");
+
+		List<BloodUnit> bloodUnits = asList(bloodUnit);
+		List<Reservation> reservations = asList(reservation);
+
+		when(bloodUnitRepo.findAll()).thenReturn(bloodUnits);
+		when(reservationRepo.findAll()).thenReturn(reservations);
+
+		bloodMGMTController.allReservedBloodUnits();
+
+		verify(bloodMGMTView).showReservedBloodUnits(bloodUnits);
 	}
 
 }

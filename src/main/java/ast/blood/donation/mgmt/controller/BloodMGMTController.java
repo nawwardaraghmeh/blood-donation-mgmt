@@ -21,4 +21,9 @@ public class BloodMGMTController {
 		bloodMGMTView.showAvailableBloodUnits(bloodUnitRepo.findAll());
 	}
 
+	public void allReservedBloodUnits() {
+		// TODO Auto-generated method stub
+		
+	}
+
 }
