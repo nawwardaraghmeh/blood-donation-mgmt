@@ -67,7 +67,7 @@ public class BloodMGMTController {
 	}
 
 	public void newReservation(Reservation reservation) {
-		// TODO Auto-generated method stub
-		
+		reservationRepo.save(reservation);
+		bloodMGMTView.reservationAdded(reservation);
 	}
 }
