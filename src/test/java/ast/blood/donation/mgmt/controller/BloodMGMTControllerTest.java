@@ -2,7 +2,6 @@ package ast.blood.donation.mgmt.controller;
 
 import java.util.List;
 import java.time.LocalDate;
-import java.util.Collections;
 
 import static java.util.Arrays.asList;
 import static org.mockito.Mockito.when;
@@ -54,10 +53,9 @@ public class BloodMGMTControllerTest {
 
 	@Test
 	public void testAllAvailableBloodUnits() {
-		List<BloodUnit> bloodUnits = asList(new BloodUnit());
+		List<BloodUnit> bloodUnits = asList(new BloodUnit("1", "Robin", "AB-", 300, LocalDate.of(2030, 01, 01)));
 
 		when(bloodUnitRepo.findAll()).thenReturn(bloodUnits);
-		when(reservationRepo.findAll()).thenReturn(Collections.emptyList());
 
 		bloodMGMTController.allAvailableBloodUnits();
 
@@ -65,19 +63,16 @@ public class BloodMGMTControllerTest {
 	}
 
 	@Test
-	public void testAllReservedBloodUnits() {
-		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "AB+", 350, LocalDate.of(2030, 02, 02));
-		Reservation reservation = new Reservation("1", bloodUnit.getId(), "ward1");
+	public void testAllReservations() {
+		Reservation reservation = new Reservation("res1", "1", "ward1");
 
-		List<BloodUnit> bloodUnits = asList(bloodUnit);
 		List<Reservation> reservations = asList(reservation);
 
-		when(bloodUnitRepo.findAll()).thenReturn(bloodUnits);
 		when(reservationRepo.findAll()).thenReturn(reservations);
 
-		bloodMGMTController.allReservedBloodUnits();
+		bloodMGMTController.allReservations();
 
-		verify(bloodMGMTView).showReservedBloodUnits(bloodUnits);
+		verify(bloodMGMTView).showReservations(reservations);
 	}
 
 	@Test
@@ -170,7 +165,7 @@ public class BloodMGMTControllerTest {
 		bloodMGMTController.deleteReservation(reservation);
 
 		InOrder inOrder = inOrder(reservationRepo, bloodMGMTView);
-		inOrder.verify(reservationRepo).deleteById("1");
+		inOrder.verify(reservationRepo).deleteById("res1");
 		inOrder.verify(bloodMGMTView).reservationRemoved(reservation);
 	}
 
