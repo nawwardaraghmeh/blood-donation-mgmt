@@ -270,6 +270,16 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		assertThat(listContents).containsExactly(reservation1.toString(), reservation2.toString());
 	}
 
+	@Test
+	@GUITest
+	public void testShowErrorShouldShowTheMessageInTheErrorLabel() {
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31));
+
+		GuiActionRunner.execute(() -> bloodMGMTSwingView.showError("error message", bloodUnit));
+
+		window.label("errorMessageLabel").requireText("error message: " + bloodUnit);
+	}
+
 	private void clearTextFields(JTextComponentFixture... textFields) {
 		for (JTextComponentFixture textField : textFields) {
 			textField.setText("");
