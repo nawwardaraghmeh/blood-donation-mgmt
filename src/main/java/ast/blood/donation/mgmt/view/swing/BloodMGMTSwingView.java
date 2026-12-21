@@ -347,6 +347,10 @@ public class BloodMGMTSwingView extends JFrame {
 		return bloodUnitsListModel;
 	}
 
+	DefaultListModel<Reservation> getReservationsListModel() {
+		return reservationsListModel;
+	}
+
 	private boolean areReservationFieldsFilled() {
 		return !txtReservationId.getText().trim().isEmpty() && !txtReservationBloodUnitId.getText().trim().isEmpty()
 				&& !txtRequestingWardName.getText().trim().isEmpty();

@@ -15,6 +15,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import ast.blood.donation.mgmt.model.BloodUnit;
+import ast.blood.donation.mgmt.model.Reservation;
 
 @RunWith(GUITestRunner.class)
 public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
@@ -218,6 +219,25 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.list("bloodUnitsList").clearSelection();
 
 		window.button(JButtonMatcher.withText("Add Reservation")).requireDisabled();
+	}
+
+	@Test
+	@GUITest
+	public void testDeleteReservationButtonEnabledWhenReservationSelected() {
+
+		Reservation reservation = new Reservation("res1", "1", "ward1");
+
+		GuiActionRunner.execute(() -> bloodMGMTSwingView.getReservationsListModel().addElement(reservation));
+
+		window.list("reservationsList").selectItem(0);
+
+		JButtonFixture deleteButton = window.button(JButtonMatcher.withText("Delete Selected Reservation"));
+
+		deleteButton.requireEnabled();
+
+		window.list("reservationsList").clearSelection();
+
+		deleteButton.requireDisabled();
 	}
 
 	private void clearTextFields(JTextComponentFixture... textFields) {
