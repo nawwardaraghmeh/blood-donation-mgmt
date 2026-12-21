@@ -69,4 +69,15 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.label("errorMessageLabel").requireText(" ");
 	}
 
+	@Test
+	@GUITest
+	public void testAddBloodUnitButtonShouldBeEnabledWhenAllFieldsAreNonEmpty() {
+		window.textBox("bloodUnitIdTextBox").enterText("1");
+		window.textBox("donorNameTextBox").enterText("Ramiz");
+		window.textBox("typeTextBox").enterText("A+");
+		window.textBox("volumeTextBox").enterText("450");
+		window.textBox("expiryDateTextBox").enterText("2027/01/01");
+
+		window.button(JButtonMatcher.withText("Add Blood Unit")).requireEnabled();
+	}
 }
