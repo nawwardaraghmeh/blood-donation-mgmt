@@ -158,6 +158,24 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		deleteButton.requireDisabled();
 	}
 
+	@Test
+	@GUITest
+	public void testAddReservationButtonShouldBeEnabledWhenAllFieldsAreNonEmptyAndBloodUnitIsSelected() {
+
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31));
+
+		GuiActionRunner.execute(() -> bloodMGMTSwingView.getBloodUnitsListModel().addElement(bloodUnit));
+
+		window.list("bloodUnitsList").selectItem(0);
+
+		window.button(JButtonMatcher.withText("Add Reservation")).requireDisabled();
+		window.textBox("reservationIdTextBox").enterText("res1");
+		window.textBox("reservationBloodUnitIdTextBox").enterText("1");
+		window.textBox("requestingWardNameTextBox").enterText("ward1");
+
+		window.button(JButtonMatcher.withText("Add Reservation")).requireEnabled();
+	}
+
 	private void clearTextFields(JTextComponentFixture... textFields) {
 		for (JTextComponentFixture textField : textFields) {
 			textField.setText("");
