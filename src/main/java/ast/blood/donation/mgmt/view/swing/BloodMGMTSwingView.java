@@ -1,11 +1,11 @@
 package ast.blood.donation.mgmt.view.swing;
 
-import java.awt.EventQueue;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.util.List;
 
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
@@ -21,8 +21,9 @@ import javax.swing.event.ListSelectionListener;
 
 import ast.blood.donation.mgmt.model.BloodUnit;
 import ast.blood.donation.mgmt.model.Reservation;
+import ast.blood.donation.mgmt.view.BloodMGMTView;
 
-public class BloodMGMTSwingView extends JFrame {
+public class BloodMGMTSwingView extends JFrame implements BloodMGMTView {
 
 	private static final long serialVersionUID = 1L;
 
@@ -52,23 +53,6 @@ public class BloodMGMTSwingView extends JFrame {
 
 	private JLabel errorMessageLabel;
 
-	/**
-	 * Launch the application.
-	 */
-	public static void main(String[] args) {
-		EventQueue.invokeLater(() -> {
-			try {
-				BloodMGMTSwingView frame = new BloodMGMTSwingView();
-				frame.setVisible(true);
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		});
-	}
-
-	/**
-	 * Create the frame.
-	 */
 	public BloodMGMTSwingView() {
 		setTitle("Blood Donation Management");
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -358,6 +342,47 @@ public class BloodMGMTSwingView extends JFrame {
 
 	private void updateAddReservationButtonState() {
 		btnAddReservation.setEnabled(areReservationFieldsFilled() && bloodUnitsList.getSelectedIndex() != -1);
+	}
+
+	@Override
+	public void showAvailableBloodUnits(List<BloodUnit> bloodUnits) {
+		bloodUnits.stream().forEach(bloodUnitsListModel::addElement);
+	}
+
+	@Override
+	public void showReservations(List<Reservation> reservations) {
+		// TODO Auto-generated method stub
+
+	}
+
+	@Override
+	public void showError(String message, BloodUnit bloodUnit) {
+		// TODO Auto-generated method stub
+
+	}
+
+	@Override
+	public void bloodUnitAdded(BloodUnit bloodUnit) {
+		// TODO Auto-generated method stub
+
+	}
+
+	@Override
+	public void bloodUnitRemoved(BloodUnit bloodUnit) {
+		// TODO Auto-generated method stub
+
+	}
+
+	@Override
+	public void reservationAdded(Reservation reservation) {
+		// TODO Auto-generated method stub
+
+	}
+
+	@Override
+	public void reservationRemoved(Reservation reservation) {
+		// TODO Auto-generated method stub
+
 	}
 
 }
