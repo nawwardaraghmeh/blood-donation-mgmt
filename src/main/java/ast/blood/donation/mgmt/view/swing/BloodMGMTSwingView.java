@@ -356,8 +356,7 @@ public class BloodMGMTSwingView extends JFrame implements BloodMGMTView {
 
 	@Override
 	public void showError(String message, BloodUnit bloodUnit) {
-		// TODO Auto-generated method stub
-
+		errorMessageLabel.setText(message + ": " + bloodUnit);
 	}
 
 	@Override
