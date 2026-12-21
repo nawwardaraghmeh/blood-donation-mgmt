@@ -7,6 +7,7 @@ import java.awt.Insets;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 
+import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -34,6 +35,7 @@ public class BloodMGMTSwingView extends JFrame {
 	private JButton btnAddBloodUnit;
 	private JButton btnDeleteBloodUnit;
 
+	private DefaultListModel<BloodUnit> bloodUnitsListModel;
 	private JList<BloodUnit> bloodUnitsList;
 
 	private JTextField txtReservationId;
@@ -202,7 +204,8 @@ public class BloodMGMTSwingView extends JFrame {
 		gbc_btnDeleteBloodUnit.gridy = 6;
 		contentPane.add(btnDeleteBloodUnit, gbc_btnDeleteBloodUnit);
 
-		bloodUnitsList = new JList<>();
+		bloodUnitsListModel = new DefaultListModel<>();
+		bloodUnitsList = new JList<>(bloodUnitsListModel);
 		bloodUnitsList.setName("bloodUnitsList");
 
 		JScrollPane scrollPane = new JScrollPane(bloodUnitsList);
@@ -307,4 +310,9 @@ public class BloodMGMTSwingView extends JFrame {
 		gbc_errorMessageLabel.gridy = 15;
 		contentPane.add(errorMessageLabel, gbc_errorMessageLabel);
 	}
+
+	DefaultListModel<BloodUnit> getBloodUnitsListModel() {
+		return bloodUnitsListModel;
+	}
+
 }

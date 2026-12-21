@@ -1,15 +1,20 @@
 package ast.blood.donation.mgmt.view.swing;
 
+import java.time.LocalDate;
+
 import org.assertj.swing.annotation.GUITest;
 import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.core.matcher.JLabelMatcher;
 import org.assertj.swing.edt.GuiActionRunner;
 import org.assertj.swing.fixture.FrameFixture;
+import org.assertj.swing.fixture.JButtonFixture;
 import org.assertj.swing.fixture.JTextComponentFixture;
 import org.assertj.swing.junit.runner.GUITestRunner;
 import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import ast.blood.donation.mgmt.model.BloodUnit;
 
 @RunWith(GUITestRunner.class)
 public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
@@ -134,6 +139,23 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		volumeTextBox.enterText("450");
 		expiryDateTextBox.enterText("2027/01/01");
 		window.button(JButtonMatcher.withText("Add Blood Unit")).requireDisabled();
+	}
+
+	@Test
+	@GUITest
+	public void testDeleteBloodUnitButtonEnabledWhenBloodUnitSelected() {
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31));
+
+		GuiActionRunner.execute(() -> bloodMGMTSwingView.getBloodUnitsListModel().addElement(bloodUnit));
+
+		window.list("bloodUnitsList").selectItem(0);
+
+		JButtonFixture deleteButton = window.button(JButtonMatcher.withText("Delete Selected Blood Unit"));
+		deleteButton.requireEnabled();
+
+		window.list("bloodUnitsList").clearSelection();
+
+		deleteButton.requireDisabled();
 	}
 
 	private void clearTextFields(JTextComponentFixture... textFields) {
