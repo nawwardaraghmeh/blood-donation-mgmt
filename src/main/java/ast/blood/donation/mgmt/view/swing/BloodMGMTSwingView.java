@@ -47,6 +47,7 @@ public class BloodMGMTSwingView extends JFrame {
 	private JButton btnAddReservation;
 	private JButton btnDeleteReservation;
 
+	private DefaultListModel<Reservation> reservationsListModel;
 	private JList<Reservation> reservationsList;
 
 	private JLabel errorMessageLabel;
@@ -85,6 +86,7 @@ public class BloodMGMTSwingView extends JFrame {
 				0.0, 1.0, 0.0 };
 		contentPane.setLayout(gbl_contentPane);
 
+		// blood unit form
 		JLabel lblBloodUnitId = new JLabel("Blood Unit ID");
 		GridBagConstraints gbc_lblBloodUnitId = new GridBagConstraints();
 		gbc_lblBloodUnitId.anchor = GridBagConstraints.EAST;
@@ -190,6 +192,7 @@ public class BloodMGMTSwingView extends JFrame {
 		txtVolume.addKeyListener(bloodUnitAddButtonEnabler);
 		txtExpiryDate.addKeyListener(bloodUnitAddButtonEnabler);
 
+		// blood unit buttons
 		btnAddBloodUnit = new JButton("Add Blood Unit");
 		btnAddBloodUnit.setEnabled(false);
 		GridBagConstraints gbc_btnAddBloodUnit = new GridBagConstraints();
@@ -206,6 +209,7 @@ public class BloodMGMTSwingView extends JFrame {
 		gbc_btnDeleteBloodUnit.gridy = 6;
 		contentPane.add(btnDeleteBloodUnit, gbc_btnDeleteBloodUnit);
 
+		// blood unit list
 		bloodUnitsListModel = new DefaultListModel<>();
 		bloodUnitsList = new JList<>(bloodUnitsListModel);
 		bloodUnitsList.addListSelectionListener(new ListSelectionListener() {
@@ -224,6 +228,7 @@ public class BloodMGMTSwingView extends JFrame {
 		gbc_scrollPane.gridy = 8;
 		contentPane.add(scrollPane, gbc_scrollPane);
 
+		// res form
 		JLabel lblReservationId = new JLabel("Reservation ID");
 		GridBagConstraints gbc_lblReservationId = new GridBagConstraints();
 		gbc_lblReservationId.anchor = GridBagConstraints.EAST;
@@ -278,6 +283,18 @@ public class BloodMGMTSwingView extends JFrame {
 		contentPane.add(txtRequestingWardName, gbc_txtRequestingWardName);
 		txtRequestingWardName.setColumns(10);
 
+		KeyAdapter reservationAddButtonEnabler = new KeyAdapter() {
+			@Override
+			public void keyReleased(KeyEvent e) {
+				updateAddReservationButtonState();
+			}
+		};
+
+		txtReservationId.addKeyListener(reservationAddButtonEnabler);
+		txtReservationBloodUnitId.addKeyListener(reservationAddButtonEnabler);
+		txtRequestingWardName.addKeyListener(reservationAddButtonEnabler);
+
+		// res buttons
 		btnAddReservation = new JButton("Add Reservation");
 		btnAddReservation.setEnabled(false);
 		GridBagConstraints gbc_btnAddReservation = new GridBagConstraints();
@@ -294,7 +311,14 @@ public class BloodMGMTSwingView extends JFrame {
 		gbc_btnDeleteReservation.gridy = 12;
 		contentPane.add(btnDeleteReservation, gbc_btnDeleteReservation);
 
-		reservationsList = new JList<>();
+		// res list
+		reservationsListModel = new DefaultListModel<>();
+		reservationsList = new JList<>(reservationsListModel);
+		reservationsList.addListSelectionListener(new ListSelectionListener() {
+			public void valueChanged(ListSelectionEvent e) {
+				btnDeleteReservation.setEnabled(reservationsList.getSelectedIndex() != -1);
+			}
+		});
 		reservationsList.setName("reservationsList");
 
 		JScrollPane reservationsScrollPane = new JScrollPane(reservationsList);
@@ -320,6 +344,15 @@ public class BloodMGMTSwingView extends JFrame {
 
 	DefaultListModel<BloodUnit> getBloodUnitsListModel() {
 		return bloodUnitsListModel;
+	}
+
+	private boolean areReservationFieldsFilled() {
+		return !txtReservationId.getText().trim().isEmpty() && !txtReservationBloodUnitId.getText().trim().isEmpty()
+				&& !txtRequestingWardName.getText().trim().isEmpty();
+	}
+
+	private void updateAddReservationButtonState() {
+		btnAddReservation.setEnabled(areReservationFieldsFilled() && bloodUnitsList.getSelectedIndex() != -1);
 	}
 
 }
