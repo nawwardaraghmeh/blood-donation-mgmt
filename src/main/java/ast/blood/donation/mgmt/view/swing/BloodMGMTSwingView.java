@@ -5,6 +5,8 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import javax.swing.DefaultListModel;
@@ -332,6 +334,18 @@ public class BloodMGMTSwingView extends JFrame implements BloodMGMTView {
 		gbc_errorMessageLabel.gridx = 1;
 		gbc_errorMessageLabel.gridy = 15;
 		contentPane.add(errorMessageLabel, gbc_errorMessageLabel);
+
+		// btn delegation
+		btnAddBloodUnit.addActionListener(e -> {
+			BloodUnit bloodUnit = new BloodUnit(txtBloodUnitId.getText(), txtDonorName.getText(),
+					txtBloodType.getText(), Integer.parseInt(txtVolume.getText()),
+					LocalDate.parse(txtExpiryDate.getText(), DateTimeFormatter.ofPattern("yyyy/MM/dd")));
+
+			bloodMGMTController.newBloodUnit(bloodUnit);
+		});
+
+		btnDeleteBloodUnit
+				.addActionListener(e -> bloodMGMTController.deleteBloodUnit(bloodUnitsList.getSelectedValue()));
 	}
 
 	DefaultListModel<BloodUnit> getBloodUnitsListModel() {
