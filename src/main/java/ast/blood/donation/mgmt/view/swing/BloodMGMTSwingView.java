@@ -4,6 +4,8 @@ import java.awt.EventQueue;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -168,6 +170,21 @@ public class BloodMGMTSwingView extends JFrame {
 		gbc_txtExpiryDate.gridy = 5;
 		contentPane.add(txtExpiryDate, gbc_txtExpiryDate);
 		txtExpiryDate.setColumns(10);
+
+		KeyAdapter bloodUnitAddButtonEnabler = new KeyAdapter() {
+			@Override
+			public void keyReleased(KeyEvent e) {
+				btnAddBloodUnit.setEnabled(!txtBloodUnitId.getText().isEmpty()
+						&& !txtDonorName.getText().isEmpty() && !txtBloodType.getText().isEmpty()
+						&& !txtVolume.getText().isEmpty() && !txtExpiryDate.getText().isEmpty());
+			}
+		};
+
+		txtBloodUnitId.addKeyListener(bloodUnitAddButtonEnabler);
+		txtDonorName.addKeyListener(bloodUnitAddButtonEnabler);
+		txtBloodType.addKeyListener(bloodUnitAddButtonEnabler);
+		txtVolume.addKeyListener(bloodUnitAddButtonEnabler);
+		txtExpiryDate.addKeyListener(bloodUnitAddButtonEnabler);
 
 		btnAddBloodUnit = new JButton("Add Blood Unit");
 		btnAddBloodUnit.setEnabled(false);
