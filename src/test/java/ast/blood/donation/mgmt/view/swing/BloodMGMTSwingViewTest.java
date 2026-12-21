@@ -1,9 +1,13 @@
 package ast.blood.donation.mgmt.view.swing;
 
+import org.assertj.swing.annotation.GUITest;
+import org.assertj.swing.core.matcher.JButtonMatcher;
+import org.assertj.swing.core.matcher.JLabelMatcher;
 import org.assertj.swing.edt.GuiActionRunner;
 import org.assertj.swing.fixture.FrameFixture;
 import org.assertj.swing.junit.runner.GUITestRunner;
 import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
+import org.junit.Test;
 import org.junit.runner.RunWith;
 
 @RunWith(GUITestRunner.class)
@@ -21,6 +25,48 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 
 		window = new FrameFixture(robot(), bloodMGMTSwingView);
 		window.show();
+	}
+
+	@Test
+	@GUITest
+	public void testControlsInitialStates() {
+
+		// blood unit form
+		window.label(JLabelMatcher.withText("Blood Unit ID"));
+		window.textBox("bloodUnitIdTextBox").requireEnabled();
+
+		window.label(JLabelMatcher.withText("Donor Name"));
+		window.textBox("donorNameTextBox").requireEnabled();
+
+		window.label(JLabelMatcher.withText("Blood Type"));
+		window.textBox("typeTextBox").requireEnabled();
+
+		window.label(JLabelMatcher.withText("Volume (mL)"));
+		window.textBox("volumeTextBox").requireEnabled();
+
+		window.label(JLabelMatcher.withText("Expiry Date (YYYY/MM/DD)"));
+		window.textBox("expiryDateTextBox").requireEnabled();
+
+		window.button(JButtonMatcher.withText("Add Blood Unit")).requireDisabled();
+		window.button(JButtonMatcher.withText("Delete Selected Blood Unit")).requireDisabled();
+		window.list("bloodUnitsList");
+
+		// reservation form
+		window.label(JLabelMatcher.withText("Reservation ID"));
+		window.textBox("reservationIdTextBox").requireEnabled();
+
+		window.label(JLabelMatcher.withText("Blood Unit ID To Be Reserved"));
+		window.textBox("reservationBloodUnitIdTextBox").requireEnabled();
+
+		window.label(JLabelMatcher.withText("Requesting Ward"));
+		window.textBox("requestingWardNameTextBox").requireEnabled();
+
+		window.button(JButtonMatcher.withText("Add Reservation")).requireDisabled();
+		window.button(JButtonMatcher.withText("Delete Selected Reservation")).requireDisabled();
+		window.list("reservationsList");
+
+		// error message
+		window.label("errorMessageLabel").requireText(" ");
 	}
 
 }
