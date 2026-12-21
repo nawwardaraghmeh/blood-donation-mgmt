@@ -19,6 +19,7 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
+import ast.blood.donation.mgmt.controller.BloodMGMTController;
 import ast.blood.donation.mgmt.model.BloodUnit;
 import ast.blood.donation.mgmt.model.Reservation;
 import ast.blood.donation.mgmt.view.BloodMGMTView;
@@ -52,6 +53,12 @@ public class BloodMGMTSwingView extends JFrame implements BloodMGMTView {
 	private JList<Reservation> reservationsList;
 
 	private JLabel errorMessageLabel;
+
+	private BloodMGMTController bloodMGMTController;
+
+	public void setBloodMGMTController(BloodMGMTController bloodMGMTController) {
+		this.bloodMGMTController = bloodMGMTController;
+	}
 
 	public BloodMGMTSwingView() {
 		setTitle("Blood Donation Management");

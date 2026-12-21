@@ -18,7 +18,10 @@ import org.assertj.swing.junit.runner.GUITestRunner;
 import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
+import ast.blood.donation.mgmt.controller.BloodMGMTController;
 import ast.blood.donation.mgmt.model.BloodUnit;
 import ast.blood.donation.mgmt.model.Reservation;
 
@@ -28,15 +31,28 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 	private FrameFixture window;
 	private BloodMGMTSwingView bloodMGMTSwingView;
 
+	@Mock
+	private BloodMGMTController bloodMGMTController;
+
+	private AutoCloseable closeable;
+
 	@Override
 	protected void onSetUp() {
+		closeable = MockitoAnnotations.openMocks(this);
+
 		GuiActionRunner.execute(() -> {
 			bloodMGMTSwingView = new BloodMGMTSwingView();
+			bloodMGMTSwingView.setBloodMGMTController(bloodMGMTController);
 			return bloodMGMTSwingView;
 		});
 
 		window = new FrameFixture(robot(), bloodMGMTSwingView);
 		window.show();
+	}
+
+	@Override
+	protected void onTearDown() throws Exception {
+		closeable.close();
 	}
 
 	@Test
@@ -349,8 +365,7 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		});
 
 		// execute
-		GuiActionRunner.execute(
-				() -> bloodMGMTSwingView.reservationRemoved(new Reservation("res1", "1", "ward1")));
+		GuiActionRunner.execute(() -> bloodMGMTSwingView.reservationRemoved(new Reservation("res1", "1", "ward1")));
 
 		// verify
 		String[] listContents = window.list("reservationsList").contents();
