@@ -1,6 +1,9 @@
 package ast.blood.donation.mgmt.view.swing;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.time.LocalDate;
+import java.util.Arrays;
 
 import org.assertj.swing.annotation.GUITest;
 import org.assertj.swing.core.matcher.JButtonMatcher;
@@ -238,6 +241,20 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.list("reservationsList").clearSelection();
 
 		deleteButton.requireDisabled();
+	}
+
+	@Test
+	@GUITest
+	public void testShowAvailableBloodUnitsShouldAddBloodUnitsToTheList() {
+		BloodUnit bloodUnit1 = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31));
+		BloodUnit bloodUnit2 = new BloodUnit("2", "Swift", "B+", 500, LocalDate.of(2028, 1, 15));
+
+		GuiActionRunner
+				.execute(() -> bloodMGMTSwingView.showAvailableBloodUnits(Arrays.asList(bloodUnit1, bloodUnit2)));
+
+		String[] listContents = window.list("bloodUnitsList").contents();
+
+		assertThat(listContents).containsExactly(bloodUnit1.toString(), bloodUnit2.toString());
 	}
 
 	private void clearTextFields(JTextComponentFixture... textFields) {
