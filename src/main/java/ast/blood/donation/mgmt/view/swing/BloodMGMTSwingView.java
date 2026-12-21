@@ -215,6 +215,7 @@ public class BloodMGMTSwingView extends JFrame {
 		bloodUnitsList.addListSelectionListener(new ListSelectionListener() {
 			public void valueChanged(ListSelectionEvent arg0) {
 				btnDeleteBloodUnit.setEnabled(bloodUnitsList.getSelectedIndex() != -1);
+				updateAddReservationButtonState();
 			}
 		});
 		bloodUnitsList.setName("bloodUnitsList");
