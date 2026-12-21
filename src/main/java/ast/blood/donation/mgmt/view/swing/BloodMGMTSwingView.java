@@ -174,9 +174,9 @@ public class BloodMGMTSwingView extends JFrame {
 		KeyAdapter bloodUnitAddButtonEnabler = new KeyAdapter() {
 			@Override
 			public void keyReleased(KeyEvent e) {
-				btnAddBloodUnit.setEnabled(!txtBloodUnitId.getText().isEmpty()
-						&& !txtDonorName.getText().isEmpty() && !txtBloodType.getText().isEmpty()
-						&& !txtVolume.getText().isEmpty() && !txtExpiryDate.getText().isEmpty());
+				btnAddBloodUnit.setEnabled(!txtBloodUnitId.getText().trim().isEmpty()
+						&& !txtDonorName.getText().trim().isEmpty() && !txtBloodType.getText().trim().isEmpty()
+						&& !txtVolume.getText().trim().isEmpty() && !txtExpiryDate.getText().trim().isEmpty());
 			}
 		};
 
