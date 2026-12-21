@@ -16,6 +16,8 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 
 import ast.blood.donation.mgmt.model.BloodUnit;
 import ast.blood.donation.mgmt.model.Reservation;
@@ -206,6 +208,11 @@ public class BloodMGMTSwingView extends JFrame {
 
 		bloodUnitsListModel = new DefaultListModel<>();
 		bloodUnitsList = new JList<>(bloodUnitsListModel);
+		bloodUnitsList.addListSelectionListener(new ListSelectionListener() {
+			public void valueChanged(ListSelectionEvent arg0) {
+				btnDeleteBloodUnit.setEnabled(bloodUnitsList.getSelectedIndex() != -1);
+			}
+		});
 		bloodUnitsList.setName("bloodUnitsList");
 
 		JScrollPane scrollPane = new JScrollPane(bloodUnitsList);
