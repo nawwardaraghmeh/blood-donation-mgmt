@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.LocalDate;
 import java.util.Arrays;
 
+import javax.swing.DefaultListModel;
+
 import org.assertj.swing.annotation.GUITest;
 import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.core.matcher.JLabelMatcher;
@@ -278,6 +280,44 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		GuiActionRunner.execute(() -> bloodMGMTSwingView.showError("error message", bloodUnit));
 
 		window.label("errorMessageLabel").requireText("error message: " + bloodUnit);
+	}
+
+	@Test
+	@GUITest
+	public void testBloodUnitAddedShouldAddTheBloodUnitToTheListAndResetTheErrorLabel() {
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31));
+
+		GuiActionRunner.execute(() -> bloodMGMTSwingView.bloodUnitAdded(bloodUnit));
+
+		String[] listContents = window.list("bloodUnitsList").contents();
+
+		assertThat(listContents).containsExactly(bloodUnit.toString());
+		window.label("errorMessageLabel").requireText(" ");
+	}
+
+	@Test
+	@GUITest
+	public void testBloodUnitRemovedShouldRemoveTheBloodUnitFromTheListAndResetTheErrorLabel() {
+		BloodUnit bloodUnit1 = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31));
+		BloodUnit bloodUnit2 = new BloodUnit("2", "swift", "O-", 350, LocalDate.of(2028, 1, 15));
+
+		// setup
+		GuiActionRunner.execute(() -> {
+			DefaultListModel<BloodUnit> listBloodUnitModel = bloodMGMTSwingView.getBloodUnitsListModel();
+
+			listBloodUnitModel.addElement(bloodUnit1);
+			listBloodUnitModel.addElement(bloodUnit2);
+		});
+
+		// execute
+		GuiActionRunner.execute(() -> bloodMGMTSwingView
+				.bloodUnitRemoved(new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31))));
+
+		// verify
+		String[] listContents = window.list("bloodUnitsList").contents();
+
+		assertThat(listContents).containsExactly(bloodUnit2.toString());
+		window.label("errorMessageLabel").requireText(" ");
 	}
 
 	private void clearTextFields(JTextComponentFixture... textFields) {
