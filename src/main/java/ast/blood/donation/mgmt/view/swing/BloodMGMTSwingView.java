@@ -373,14 +373,14 @@ public class BloodMGMTSwingView extends JFrame implements BloodMGMTView {
 
 	@Override
 	public void reservationAdded(Reservation reservation) {
-		// TODO Auto-generated method stub
-
+		reservationsListModel.addElement(reservation);
+		resetErrorLabel();
 	}
 
 	@Override
 	public void reservationRemoved(Reservation reservation) {
-		// TODO Auto-generated method stub
-
+		reservationsListModel.removeElement(reservation);
+		resetErrorLabel();
 	}
 
 	private void resetErrorLabel() {
