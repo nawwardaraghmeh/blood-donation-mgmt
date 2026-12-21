@@ -320,6 +320,45 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.label("errorMessageLabel").requireText(" ");
 	}
 
+	@Test
+	@GUITest
+	public void testReservationAddedShouldAddTheReservationToTheListAndResetTheErrorLabel() {
+		Reservation reservation = new Reservation("res1", "1", "ward1");
+
+		GuiActionRunner.execute(() -> bloodMGMTSwingView.reservationAdded(reservation));
+
+		String[] listContents = window.list("reservationsList").contents();
+
+		assertThat(listContents).containsExactly(reservation.toString());
+		window.label("errorMessageLabel").requireText(" ");
+	}
+
+	@Test
+	@GUITest
+	public void testReservationRemovedShouldRemoveTheReservationFromTheListAndResetTheErrorLabel() {
+		Reservation reservation1 = new Reservation("res1", "1", "ward1");
+
+		Reservation reservation2 = new Reservation("res2", "2", "ward2");
+
+		// setup
+		GuiActionRunner.execute(() -> {
+			DefaultListModel<Reservation> listReservationModel = bloodMGMTSwingView.getReservationsListModel();
+
+			listReservationModel.addElement(reservation1);
+			listReservationModel.addElement(reservation2);
+		});
+
+		// execute
+		GuiActionRunner.execute(
+				() -> bloodMGMTSwingView.reservationRemoved(new Reservation("res1", "1", "ward1")));
+
+		// verify
+		String[] listContents = window.list("reservationsList").contents();
+
+		assertThat(listContents).containsExactly(reservation2.toString());
+		window.label("errorMessageLabel").requireText(" ");
+	}
+
 	private void clearTextFields(JTextComponentFixture... textFields) {
 		for (JTextComponentFixture textField : textFields) {
 			textField.setText("");
