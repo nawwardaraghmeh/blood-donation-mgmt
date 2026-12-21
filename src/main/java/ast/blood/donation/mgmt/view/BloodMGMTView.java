@@ -9,7 +9,7 @@ public interface BloodMGMTView {
 
 	void showAvailableBloodUnits(List<BloodUnit> bloodUnits);
 
-	void showReservedBloodUnits(List<BloodUnit> bloodUnits);
+	void showReservations(List<Reservation> reservations);
 
 	void showError(String message, BloodUnit bloodUnit);
 
