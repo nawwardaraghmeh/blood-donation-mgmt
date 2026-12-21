@@ -5,6 +5,7 @@ import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.core.matcher.JLabelMatcher;
 import org.assertj.swing.edt.GuiActionRunner;
 import org.assertj.swing.fixture.FrameFixture;
+import org.assertj.swing.fixture.JTextComponentFixture;
 import org.assertj.swing.junit.runner.GUITestRunner;
 import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
 import org.junit.Test;
@@ -79,5 +80,65 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.textBox("expiryDateTextBox").enterText("2027/01/01");
 
 		window.button(JButtonMatcher.withText("Add Blood Unit")).requireEnabled();
+	}
+
+	@Test
+	@GUITest
+	public void testWhenAnyBloodUnitFieldIsBlankThenAddButtonShouldBeDisabled() {
+
+		JTextComponentFixture idTextBox = window.textBox("bloodUnitIdTextBox");
+		JTextComponentFixture donorNameTextBox = window.textBox("donorNameTextBox");
+		JTextComponentFixture typeTextBox = window.textBox("typeTextBox");
+		JTextComponentFixture volumeTextBox = window.textBox("volumeTextBox");
+		JTextComponentFixture expiryDateTextBox = window.textBox("expiryDateTextBox");
+
+		idTextBox.enterText("1");
+		donorNameTextBox.enterText("Ramiz");
+		typeTextBox.enterText("A+");
+		volumeTextBox.enterText("450");
+		expiryDateTextBox.enterText(" ");
+		window.button(JButtonMatcher.withText("Add Blood Unit")).requireDisabled();
+
+		clearTextFields(idTextBox, donorNameTextBox, typeTextBox, volumeTextBox, expiryDateTextBox);
+
+		idTextBox.enterText("1");
+		donorNameTextBox.enterText("Ramiz");
+		typeTextBox.enterText("A+");
+		volumeTextBox.enterText(" ");
+		expiryDateTextBox.enterText("2027/01/01");
+		window.button(JButtonMatcher.withText("Add Blood Unit")).requireDisabled();
+
+		clearTextFields(idTextBox, donorNameTextBox, typeTextBox, volumeTextBox, expiryDateTextBox);
+
+		idTextBox.enterText("1");
+		donorNameTextBox.enterText("Ramiz");
+		typeTextBox.enterText(" ");
+		volumeTextBox.enterText("450");
+		expiryDateTextBox.enterText("2027/01/01");
+		window.button(JButtonMatcher.withText("Add Blood Unit")).requireDisabled();
+
+		clearTextFields(idTextBox, donorNameTextBox, typeTextBox, volumeTextBox, expiryDateTextBox);
+
+		idTextBox.enterText("1");
+		donorNameTextBox.enterText(" ");
+		typeTextBox.enterText("A+");
+		volumeTextBox.enterText("450");
+		expiryDateTextBox.enterText("2027/01/01");
+		window.button(JButtonMatcher.withText("Add Blood Unit")).requireDisabled();
+
+		clearTextFields(idTextBox, donorNameTextBox, typeTextBox, volumeTextBox, expiryDateTextBox);
+
+		idTextBox.enterText(" ");
+		donorNameTextBox.enterText("Ramiz");
+		typeTextBox.enterText("A+");
+		volumeTextBox.enterText("450");
+		expiryDateTextBox.enterText("2027/01/01");
+		window.button(JButtonMatcher.withText("Add Blood Unit")).requireDisabled();
+	}
+
+	private void clearTextFields(JTextComponentFixture... textFields) {
+		for (JTextComponentFixture textField : textFields) {
+			textField.setText("");
+		}
 	}
 }
