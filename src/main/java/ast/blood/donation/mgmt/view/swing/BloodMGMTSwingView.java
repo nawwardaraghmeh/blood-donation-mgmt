@@ -351,8 +351,7 @@ public class BloodMGMTSwingView extends JFrame implements BloodMGMTView {
 
 	@Override
 	public void showReservations(List<Reservation> reservations) {
-		// TODO Auto-generated method stub
-
+		reservations.stream().forEach(reservationsListModel::addElement);
 	}
 
 	@Override
