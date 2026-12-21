@@ -176,6 +176,50 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.button(JButtonMatcher.withText("Add Reservation")).requireEnabled();
 	}
 
+	@Test
+	@GUITest
+	public void testWhenAnyReservationFieldIsBlankOrNoBloodUnitIsSelectedThenAddButtonShouldBeDisabled() {
+
+		JTextComponentFixture reservationIdTextBox = window.textBox("reservationIdTextBox");
+		JTextComponentFixture reservationBloodUnitIdTextBox = window.textBox("reservationBloodUnitIdTextBox");
+		JTextComponentFixture requestingWardNameTextBox = window.textBox("requestingWardNameTextBox");
+
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31));
+
+		GuiActionRunner.execute(() -> bloodMGMTSwingView.getBloodUnitsListModel().addElement(bloodUnit));
+
+		window.list("bloodUnitsList").selectItem(0);
+
+		reservationIdTextBox.enterText("res1");
+		reservationBloodUnitIdTextBox.enterText("1");
+		requestingWardNameTextBox.enterText(" ");
+		window.button(JButtonMatcher.withText("Add Reservation")).requireDisabled();
+
+		clearTextFields(reservationIdTextBox, reservationBloodUnitIdTextBox, requestingWardNameTextBox);
+
+		reservationIdTextBox.enterText("res1");
+		reservationBloodUnitIdTextBox.enterText(" ");
+		requestingWardNameTextBox.enterText("ward2");
+		window.button(JButtonMatcher.withText("Add Reservation")).requireDisabled();
+
+		clearTextFields(reservationIdTextBox, reservationBloodUnitIdTextBox, requestingWardNameTextBox);
+
+		reservationIdTextBox.enterText(" ");
+		reservationBloodUnitIdTextBox.enterText("1");
+		requestingWardNameTextBox.enterText("ward2");
+		window.button(JButtonMatcher.withText("Add Reservation")).requireDisabled();
+
+		clearTextFields(reservationIdTextBox, reservationBloodUnitIdTextBox, requestingWardNameTextBox);
+
+		reservationIdTextBox.enterText("res1");
+		reservationBloodUnitIdTextBox.enterText("1");
+		requestingWardNameTextBox.enterText("ward2");
+
+		window.list("bloodUnitsList").clearSelection();
+
+		window.button(JButtonMatcher.withText("Add Reservation")).requireDisabled();
+	}
+
 	private void clearTextFields(JTextComponentFixture... textFields) {
 		for (JTextComponentFixture textField : textFields) {
 			textField.setText("");
