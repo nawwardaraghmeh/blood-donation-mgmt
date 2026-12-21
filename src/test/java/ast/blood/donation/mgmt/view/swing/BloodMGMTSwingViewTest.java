@@ -409,6 +409,44 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		verify(bloodMGMTController).deleteBloodUnit(bloodUnit2);
 	}
 
+	@Test
+	@GUITest
+	public void testAddReservationButtonShouldDelegateToControllerNewReservation() {
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31));
+
+		GuiActionRunner.execute(() -> bloodMGMTSwingView.getBloodUnitsListModel().addElement(bloodUnit));
+
+		window.list("bloodUnitsList").selectItem(0);
+
+		window.textBox("reservationIdTextBox").enterText("res1");
+		window.textBox("reservationBloodUnitIdTextBox").enterText("1");
+		window.textBox("requestingWardNameTextBox").enterText("ward1");
+
+		window.button(JButtonMatcher.withText("Add Reservation")).click();
+
+		verify(bloodMGMTController).newReservation(new Reservation("res1", "1", "ward1"));
+	}
+
+	@Test
+	@GUITest
+	public void testDeleteReservationButtonShouldDelegateToControllerDeleteReservation() {
+		Reservation reservation1 = new Reservation("res1", "1", "ward1");
+		Reservation reservation2 = new Reservation("res2", "2", "ward2");
+
+		GuiActionRunner.execute(() -> {
+			DefaultListModel<Reservation> model = bloodMGMTSwingView.getReservationsListModel();
+
+			model.addElement(reservation1);
+			model.addElement(reservation2);
+		});
+
+		window.list("reservationsList").selectItem(1);
+
+		window.button(JButtonMatcher.withText("Delete Selected Reservation")).click();
+
+		verify(bloodMGMTController).deleteReservation(reservation2);
+	}
+
 	private void clearTextFields(JTextComponentFixture... textFields) {
 		for (JTextComponentFixture textField : textFields) {
 			textField.setText("");
