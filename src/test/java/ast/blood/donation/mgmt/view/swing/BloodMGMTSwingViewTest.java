@@ -257,6 +257,19 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		assertThat(listContents).containsExactly(bloodUnit1.toString(), bloodUnit2.toString());
 	}
 
+	@Test
+	@GUITest
+	public void testShowReservationsShouldAddReservationsToTheList() {
+		Reservation reservation1 = new Reservation("res1", "1", "ward1");
+		Reservation reservation2 = new Reservation("res2", "2", "ward2");
+
+		GuiActionRunner.execute(() -> bloodMGMTSwingView.showReservations(Arrays.asList(reservation1, reservation2)));
+
+		String[] listContents = window.list("reservationsList").contents();
+
+		assertThat(listContents).containsExactly(reservation1.toString(), reservation2.toString());
+	}
+
 	private void clearTextFields(JTextComponentFixture... textFields) {
 		for (JTextComponentFixture textField : textFields) {
 			textField.setText("");
