@@ -346,6 +346,16 @@ public class BloodMGMTSwingView extends JFrame implements BloodMGMTView {
 
 		btnDeleteBloodUnit
 				.addActionListener(e -> bloodMGMTController.deleteBloodUnit(bloodUnitsList.getSelectedValue()));
+
+		btnAddReservation.addActionListener(e -> {
+			Reservation reservation = new Reservation(txtReservationId.getText(), txtReservationBloodUnitId.getText(),
+					txtRequestingWardName.getText());
+
+			bloodMGMTController.newReservation(reservation);
+		});
+
+		btnDeleteReservation
+				.addActionListener(e -> bloodMGMTController.deleteReservation(reservationsList.getSelectedValue()));
 	}
 
 	DefaultListModel<BloodUnit> getBloodUnitsListModel() {
