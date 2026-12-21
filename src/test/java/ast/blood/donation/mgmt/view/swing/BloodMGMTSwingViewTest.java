@@ -1,6 +1,7 @@
 package ast.blood.donation.mgmt.view.swing;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verify;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -372,6 +373,40 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 
 		assertThat(listContents).containsExactly(reservation2.toString());
 		window.label("errorMessageLabel").requireText(" ");
+	}
+
+	@Test
+	@GUITest
+	public void testAddBloodUnitButtonShouldDelegateToControllerNewBloodUnit() {
+		window.textBox("bloodUnitIdTextBox").enterText("1");
+		window.textBox("donorNameTextBox").enterText("Robin");
+		window.textBox("typeTextBox").enterText("A+");
+		window.textBox("volumeTextBox").enterText("450");
+		window.textBox("expiryDateTextBox").enterText("2027/12/31");
+
+		window.button(JButtonMatcher.withText("Add Blood Unit")).click();
+
+		verify(bloodMGMTController).newBloodUnit(new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31)));
+	}
+
+	@Test
+	@GUITest
+	public void testDeleteBloodUnitButtonShouldDelegateToControllerDeleteBloodUnit() {
+		BloodUnit bloodUnit1 = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31));
+		BloodUnit bloodUnit2 = new BloodUnit("2", "Swift", "O-", 350, LocalDate.of(2028, 1, 15));
+
+		GuiActionRunner.execute(() -> {
+			DefaultListModel<BloodUnit> listBloodUnitModel = bloodMGMTSwingView.getBloodUnitsListModel();
+
+			listBloodUnitModel.addElement(bloodUnit1);
+			listBloodUnitModel.addElement(bloodUnit2);
+		});
+
+		window.list("bloodUnitsList").selectItem(1);
+
+		window.button(JButtonMatcher.withText("Delete Selected Blood Unit")).click();
+
+		verify(bloodMGMTController).deleteBloodUnit(bloodUnit2);
 	}
 
 	private void clearTextFields(JTextComponentFixture... textFields) {
