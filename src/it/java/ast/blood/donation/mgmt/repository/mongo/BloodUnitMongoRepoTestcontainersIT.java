@@ -17,6 +17,9 @@ import ast.blood.donation.mgmt.model.BloodUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import org.bson.Document;
 
@@ -67,10 +70,35 @@ public class BloodUnitMongoRepoTestcontainersIT {
 				.isEqualTo(new BloodUnit("2", "Swift", "O-", 350, LocalDate.of(2028, 01, 01)));
 	}
 
+	@Test
+	public void testSave() {
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31));
+
+		bloodUnitRepo.save(bloodUnit);
+
+		assertThat(readAllBloodUnitsFromDatabase()).containsExactly(bloodUnit);
+	}
+
+	@Test
+	public void testDelete() {
+		addTestBloodUnitToDatabase("1", "Robin", "A+", 450, LocalDate.of(2027, 01, 01));
+
+		bloodUnitRepo.deleteById("1");
+
+		assertThat(readAllBloodUnitsFromDatabase()).isEmpty();
+	}
+
 	private void addTestBloodUnitToDatabase(String id, String donorName, String bloodType, int volumeML,
 			LocalDate expiryDate) {
 		bloodUnitCollection
 				.insertOne(new Document().append("id", id).append("donorName", donorName).append("bloodType", bloodType)
 						.append("volumeML", volumeML).append("expiryDate", expiryDate.toString()));
+	}
+
+	private List<BloodUnit> readAllBloodUnitsFromDatabase() {
+		return StreamSupport.stream(bloodUnitCollection.find().spliterator(), false)
+				.map(d -> new BloodUnit("" + d.get("id"), "" + d.get("donorName"), "" + d.get("bloodType"),
+						(int) d.get("volumeML"), LocalDate.parse("" + d.get("expiryDate"))))
+				.collect(Collectors.toList());
 	}
 }
