@@ -6,6 +6,7 @@ import java.net.InetSocketAddress;
 import java.time.LocalDate;
 
 import org.assertj.swing.annotation.GUITest;
+import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.edt.GuiActionRunner;
 import org.assertj.swing.fixture.FrameFixture;
 import org.assertj.swing.junit.runner.GUITestRunner;
@@ -115,5 +116,85 @@ public class BloodMGMTSwingViewIT extends AssertJSwingJUnitTestCase {
 
 		assertThat(window.list("reservationsList").contents()).containsExactly(reservation1.toString(),
 				reservation2.toString());
+	}
+
+	@Test
+	@GUITest
+	public void testAddBloodUnitButtonSuccess() {
+		window.textBox("bloodUnitIdTextBox").enterText("1");
+		window.textBox("donorNameTextBox").enterText("Robin");
+		window.textBox("typeTextBox").enterText("A+");
+		window.textBox("volumeTextBox").enterText("450");
+		window.textBox("expiryDateTextBox").enterText("2027/01/21");
+
+		window.button(JButtonMatcher.withText("Add Blood Unit")).click();
+
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 01, 21));
+
+		assertThat(window.list("bloodUnitsList").contents()).containsExactly(bloodUnit.toString());
+	}
+
+	@Test
+	@GUITest
+	public void testAddBloodUnitButtonError() {
+		BloodUnit existingBloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 01, 21));
+
+		bloodUnitRepo.save(existingBloodUnit);
+
+		window.textBox("bloodUnitIdTextBox").enterText("1");
+		window.textBox("donorNameTextBox").enterText("Ramiz");
+		window.textBox("typeTextBox").enterText("O-");
+		window.textBox("volumeTextBox").enterText("500");
+		window.textBox("expiryDateTextBox").enterText("2027/01/01");
+
+		window.button(JButtonMatcher.withText("Add Blood Unit")).click();
+
+		assertThat(window.list("bloodUnitsList").contents()).isEmpty();
+
+		window.label("errorMessageLabel").requireText("Already existing blood unit with id 1: " + existingBloodUnit);
+	}
+
+	@Test
+	@GUITest
+	public void testAddReservationButtonSuccess() {
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 01, 21));
+
+		GuiActionRunner.execute(() -> bloodMGMTController.newBloodUnit(bloodUnit));
+
+		window.list("bloodUnitsList").selectItem(0);
+
+		window.textBox("reservationIdTextBox").enterText("res1");
+		window.textBox("reservationBloodUnitIdTextBox").enterText("1");
+		window.textBox("requestingWardNameTextBox").enterText("ward1");
+
+		window.button(JButtonMatcher.withText("Add Reservation")).click();
+
+		Reservation reservation = new Reservation("res1", "1", "ward1");
+
+		assertThat(window.list("reservationsList").contents()).containsExactly(reservation.toString());
+	}
+
+	@Test
+	@GUITest
+	public void testAddReservationButtonError() {
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 01, 21));
+
+		Reservation existingReservation = new Reservation("res1", "1", "ward1");
+
+		GuiActionRunner.execute(() -> bloodMGMTController.newBloodUnit(bloodUnit));
+
+		reservationRepo.save(existingReservation);
+
+		window.list("bloodUnitsList").selectItem(0);
+
+		window.textBox("reservationIdTextBox").enterText("res2");
+		window.textBox("reservationBloodUnitIdTextBox").enterText("1");
+		window.textBox("requestingWardNameTextBox").enterText("ward2");
+
+		window.button(JButtonMatcher.withText("Add Reservation")).click();
+
+		assertThat(window.list("reservationsList").contents()).isEmpty();
+
+		window.label("errorMessageLabel").requireText("Blood unit with id 1 is already reserved: null");
 	}
 }
