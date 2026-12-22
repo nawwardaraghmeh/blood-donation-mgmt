@@ -12,6 +12,12 @@ import com.mongodb.ServerAddress;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 
+import ast.blood.donation.mgmt.model.BloodUnit;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.LocalDate;
+
 import org.bson.Document;
 
 public class BloodUnitMongoRepoTestcontainersIT {
@@ -43,6 +49,28 @@ public class BloodUnitMongoRepoTestcontainersIT {
 	}
 
 	@Test
-	public void test() {
+	public void testFindAll() {
+		addTestBloodUnitToDatabase("1", "Robin", "A+", 450, LocalDate.of(2030, 01, 01));
+		addTestBloodUnitToDatabase("2", "Swift", "O-", 350, LocalDate.of(2028, 01, 01));
+
+		assertThat(bloodUnitRepo.findAll()).containsExactly(
+				new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2030, 01, 01)),
+				new BloodUnit("2", "Swift", "O-", 350, LocalDate.of(2028, 01, 01)));
+	}
+
+	@Test
+	public void testFindById() {
+		addTestBloodUnitToDatabase("1", "Robin", "A+", 450, LocalDate.of(2030, 01, 01));
+		addTestBloodUnitToDatabase("2", "Swift", "O-", 350, LocalDate.of(2028, 01, 01));
+
+		assertThat(bloodUnitRepo.findById("2"))
+				.isEqualTo(new BloodUnit("2", "Swift", "O-", 350, LocalDate.of(2028, 01, 01)));
+	}
+
+	private void addTestBloodUnitToDatabase(String id, String donorName, String bloodType, int volumeML,
+			LocalDate expiryDate) {
+		bloodUnitCollection
+				.insertOne(new Document().append("id", id).append("donorName", donorName).append("bloodType", bloodType)
+						.append("volumeML", volumeML).append("expiryDate", expiryDate.toString()));
 	}
 }
