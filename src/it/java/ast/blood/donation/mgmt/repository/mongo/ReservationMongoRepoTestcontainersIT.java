@@ -3,13 +3,17 @@ package ast.blood.donation.mgmt.repository.mongo;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.ClassRule;
-
+import org.junit.Test;
 import org.testcontainers.containers.MongoDBContainer;
 
 import com.mongodb.MongoClient;
 import com.mongodb.ServerAddress;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+
+import ast.blood.donation.mgmt.model.Reservation;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.bson.Document;
 
@@ -39,6 +43,28 @@ public class ReservationMongoRepoTestcontainersIT {
 	@After
 	public void tearDown() {
 		client.close();
+	}
+
+	@Test
+	public void testFindAll() {
+		addTestReservationToDatabase("res1", "1", "ward1");
+		addTestReservationToDatabase("res2", "2", "ward2");
+
+		assertThat(reservationRepo.findAll()).containsExactly(new Reservation("res1", "1", "ward1"),
+				new Reservation("res2", "2", "ward2"));
+	}
+
+	@Test
+	public void testFindByBloodUnitId() {
+		addTestReservationToDatabase("res1", "1", "ward1");
+		addTestReservationToDatabase("res2", "2", "ward2");
+
+		assertThat(reservationRepo.findByBloodUnitId("2")).isEqualTo(new Reservation("res2", "2", "ward2"));
+	}
+
+	private void addTestReservationToDatabase(String id, String bloodUnitId, String requestingWardName) {
+		reservationCollection.insertOne(new Document().append("id", id).append("bloodUnitId", bloodUnitId)
+				.append("requestingWardName", requestingWardName));
 	}
 
 }
