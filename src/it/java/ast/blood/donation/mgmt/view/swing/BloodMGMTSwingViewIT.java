@@ -1,18 +1,25 @@
 package ast.blood.donation.mgmt.view.swing;
 
-import java.net.InetSocketAddress;
+import static org.assertj.core.api.Assertions.assertThat;
 
+import java.net.InetSocketAddress;
+import java.time.LocalDate;
+
+import org.assertj.swing.annotation.GUITest;
 import org.assertj.swing.edt.GuiActionRunner;
 import org.assertj.swing.fixture.FrameFixture;
 import org.assertj.swing.junit.runner.GUITestRunner;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
+import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import com.mongodb.MongoClient;
 import com.mongodb.ServerAddress;
 
 import ast.blood.donation.mgmt.controller.BloodMGMTController;
+import ast.blood.donation.mgmt.model.BloodUnit;
+import ast.blood.donation.mgmt.model.Reservation;
 import ast.blood.donation.mgmt.repository.mongo.BloodUnitMongoRepo;
 import ast.blood.donation.mgmt.repository.mongo.ReservationMongoRepo;
 
@@ -78,5 +85,35 @@ public class BloodMGMTSwingViewIT extends AssertJSwingJUnitTestCase {
 	@Override
 	protected void onTearDown() {
 		mongoClient.close();
+	}
+
+	@Test
+	@GUITest
+	public void testAllAvailableBloodUnits() {
+		BloodUnit bloodUnit1 = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 5, 10));
+		BloodUnit bloodUnit2 = new BloodUnit("2", "Ramiz", "O-", 500, LocalDate.of(2027, 6, 15));
+
+		bloodUnitRepo.save(bloodUnit1);
+		bloodUnitRepo.save(bloodUnit2);
+
+		GuiActionRunner.execute(() -> bloodMGMTController.allAvailableBloodUnits());
+
+		assertThat(window.list("bloodUnitsList").contents()).containsExactly(bloodUnit1.toString(),
+				bloodUnit2.toString());
+	}
+
+	@Test
+	@GUITest
+	public void testAllReservations() {
+		Reservation reservation1 = new Reservation("res1", "1", "ward1");
+		Reservation reservation2 = new Reservation("res2", "2", "ward2");
+
+		reservationRepo.save(reservation1);
+		reservationRepo.save(reservation2);
+
+		GuiActionRunner.execute(() -> bloodMGMTController.allReservations());
+
+		assertThat(window.list("reservationsList").contents()).containsExactly(reservation1.toString(),
+				reservation2.toString());
 	}
 }
