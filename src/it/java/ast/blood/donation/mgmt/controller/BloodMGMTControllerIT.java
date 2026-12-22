@@ -12,12 +12,19 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import com.mongodb.MongoClient;
+import com.mongodb.ServerAddress;
 
 import ast.blood.donation.mgmt.model.BloodUnit;
 import ast.blood.donation.mgmt.model.Reservation;
 import ast.blood.donation.mgmt.repository.mongo.BloodUnitMongoRepo;
 import ast.blood.donation.mgmt.repository.mongo.ReservationMongoRepo;
 import ast.blood.donation.mgmt.view.BloodMGMTView;
+
+/*
+ * to run this test from Eclipse outside of Maven, start a MongoDB container manually:
+ * docker run -p 27017:27017 --rm mongo:4.4.3
+ * the Docker Maven Plugin starts the container automatically during the Maven build.
+ */
 
 public class BloodMGMTControllerIT {
 
@@ -30,11 +37,13 @@ public class BloodMGMTControllerIT {
 	private BloodMGMTController bloodMGMTController;
 	private AutoCloseable closeable;
 
+	private static int mongoPort = Integer.parseInt(System.getProperty("mongo.port", "27017"));
+
 	@Before
 	public void setUp() {
 		closeable = MockitoAnnotations.openMocks(this);
 
-		client = new MongoClient("localhost");
+		client = new MongoClient(new ServerAddress("localhost", mongoPort));
 
 		bloodUnitRepo = new BloodUnitMongoRepo(client);
 		reservationRepo = new ReservationMongoRepo(client);
