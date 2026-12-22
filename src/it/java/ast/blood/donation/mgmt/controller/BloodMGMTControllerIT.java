@@ -1,7 +1,13 @@
 package ast.blood.donation.mgmt.controller;
 
+import static org.mockito.Mockito.verify;
+
+import java.time.LocalDate;
+import static java.util.Arrays.asList;
+
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
@@ -48,5 +54,31 @@ public class BloodMGMTControllerIT {
 	public void tearDown() throws Exception {
 		client.close();
 		closeable.close();
+	}
+
+	@Test
+	public void testAllAvailableBloodUnits() {
+		BloodUnit bloodUnit1 = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 5, 10));
+		BloodUnit bloodUnit2 = new BloodUnit("2", "Ramiz", "O-", 500, LocalDate.of(2027, 6, 15));
+
+		bloodUnitRepo.save(bloodUnit1);
+		bloodUnitRepo.save(bloodUnit2);
+
+		bloodMGMTController.allAvailableBloodUnits();
+
+		verify(bloodMGMTView).showAvailableBloodUnits(asList(bloodUnit1, bloodUnit2));
+	}
+
+	@Test
+	public void testAllReservations() {
+		Reservation reservation1 = new Reservation("res1", "1", "ward1");
+		Reservation reservation2 = new Reservation("res2", "2", "ward2");
+
+		reservationRepo.save(reservation1);
+		reservationRepo.save(reservation2);
+
+		bloodMGMTController.allReservations();
+
+		verify(bloodMGMTView).showReservations(asList(reservation1, reservation2));
 	}
 }
