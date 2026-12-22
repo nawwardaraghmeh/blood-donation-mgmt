@@ -197,4 +197,64 @@ public class BloodMGMTSwingViewIT extends AssertJSwingJUnitTestCase {
 
 		window.label("errorMessageLabel").requireText("Blood unit with id 1 is already reserved: null");
 	}
+
+	@Test
+	@GUITest
+	public void testDeleteBloodUnitButtonSuccess() {
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 5, 10));
+
+		GuiActionRunner.execute(() -> bloodMGMTController.newBloodUnit(bloodUnit));
+
+		window.list("bloodUnitsList").selectItem(0);
+
+		window.button(JButtonMatcher.withText("Delete Selected Blood Unit")).click();
+
+		assertThat(window.list("bloodUnitsList").contents()).isEmpty();
+	}
+
+	@Test
+	@GUITest
+	public void testDeleteBloodUnitButtonError() {
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 5, 10));
+
+		GuiActionRunner.execute(() -> bloodMGMTSwingView.getBloodUnitsListModel().addElement(bloodUnit));
+
+		window.list("bloodUnitsList").selectItem(0);
+
+		window.button(JButtonMatcher.withText("Delete Selected Blood Unit")).click();
+
+		assertThat(window.list("bloodUnitsList").contents()).containsExactly(bloodUnit.toString());
+
+		window.label("errorMessageLabel").requireText("No existing blood unit with id 1: " + bloodUnit);
+	}
+
+	@Test
+	@GUITest
+	public void testDeleteReservationButtonSuccess() {
+		Reservation reservation = new Reservation("res1", "1", "ward1");
+
+		GuiActionRunner.execute(() -> bloodMGMTController.newReservation(reservation));
+
+		window.list("reservationsList").selectItem(0);
+
+		window.button(JButtonMatcher.withText("Delete Selected Reservation")).click();
+
+		assertThat(window.list("reservationsList").contents()).isEmpty();
+	}
+
+	@Test
+	@GUITest
+	public void testDeleteReservationButtonError() {
+		Reservation reservation = new Reservation("res1", "1", "ward1");
+
+		GuiActionRunner.execute(() -> bloodMGMTSwingView.getReservationsListModel().addElement(reservation));
+
+		window.list("reservationsList").selectItem(0);
+
+		window.button(JButtonMatcher.withText("Delete Selected Reservation")).click();
+
+		assertThat(window.list("reservationsList").contents()).containsExactly(reservation.toString());
+
+		window.label("errorMessageLabel").requireText("No existing reservation for blood unit with id 1: null");
+	}
 }
