@@ -1,8 +1,10 @@
 package ast.blood.donation.mgmt.mvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import java.time.LocalDate;
+import java.util.concurrent.TimeUnit;
 
 import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.edt.GuiActionRunner;
@@ -50,7 +52,7 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 			bloodUnitRepo.deleteById(bloodUnit.getId());
 		}
 
-		for (var reservation : reservationRepo.findAll()) {
+		for (Reservation reservation : reservationRepo.findAll()) {
 			reservationRepo.deleteById(reservation.getId());
 		}
 
@@ -82,8 +84,10 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 
 		window.button(JButtonMatcher.withText("Add Blood Unit")).click();
 
-		assertThat(bloodUnitRepo.findById("1"))
-				.isEqualTo(new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 5, 10)));
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 5, 10));
+
+		await().atMost(5, TimeUnit.SECONDS)
+				.untilAsserted(() -> assertThat(bloodUnitRepo.findById("1")).isEqualTo(bloodUnit));
 	}
 
 	@Test
@@ -92,12 +96,16 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 
 		bloodUnitRepo.save(bloodUnit);
 
-		GuiActionRunner.execute(() -> bloodMGMTController.allAvailableBloodUnits());
+		bloodMGMTController.allAvailableBloodUnits();
+
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(
+				() -> assertThat(window.list("bloodUnitsList").contents()).containsExactly(bloodUnit.toString()));
 
 		window.list("bloodUnitsList").selectItem(0);
+
 		window.button(JButtonMatcher.withText("Delete Selected Blood Unit")).click();
 
-		assertThat(bloodUnitRepo.findById("1")).isNull();
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(bloodUnitRepo.findById("1")).isNull());
 	}
 
 	@Test
@@ -106,7 +114,10 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 
 		bloodUnitRepo.save(bloodUnit);
 
-		GuiActionRunner.execute(() -> bloodMGMTController.allAvailableBloodUnits());
+		bloodMGMTController.allAvailableBloodUnits();
+
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(
+				() -> assertThat(window.list("bloodUnitsList").contents()).containsExactly(bloodUnit.toString()));
 
 		window.list("bloodUnitsList").selectItem(0);
 
@@ -116,7 +127,10 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 
 		window.button(JButtonMatcher.withText("Add Reservation")).click();
 
-		assertThat(reservationRepo.findByBloodUnitId("1")).isEqualTo(new Reservation("res1", "1", "ward1"));
+		Reservation reservation = new Reservation("res1", "1", "ward1");
+
+		await().atMost(5, TimeUnit.SECONDS)
+				.untilAsserted(() -> assertThat(reservationRepo.findByBloodUnitId("1")).isEqualTo(reservation));
 	}
 
 	@Test
@@ -125,12 +139,16 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 
 		reservationRepo.save(reservation);
 
-		GuiActionRunner.execute(() -> bloodMGMTController.allReservations());
+		bloodMGMTController.allReservations();
+
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(
+				() -> assertThat(window.list("reservationsList").contents()).containsExactly(reservation.toString()));
 
 		window.list("reservationsList").selectItem(0);
 
 		window.button(JButtonMatcher.withText("Delete Selected Reservation")).click();
 
-		assertThat(reservationRepo.findByBloodUnitId("1")).isNull();
+		await().atMost(5, TimeUnit.SECONDS)
+				.untilAsserted(() -> assertThat(reservationRepo.findByBloodUnitId("1")).isNull());
 	}
 }

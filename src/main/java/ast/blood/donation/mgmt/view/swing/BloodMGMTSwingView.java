@@ -17,6 +17,7 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
@@ -341,21 +342,27 @@ public class BloodMGMTSwingView extends JFrame implements BloodMGMTView {
 					txtBloodType.getText(), Integer.parseInt(txtVolume.getText()),
 					LocalDate.parse(txtExpiryDate.getText(), DateTimeFormatter.ofPattern("yyyy/MM/dd")));
 
-			bloodMGMTController.newBloodUnit(bloodUnit);
+			new Thread(() -> bloodMGMTController.newBloodUnit(bloodUnit)).start();
 		});
 
-		btnDeleteBloodUnit
-				.addActionListener(e -> bloodMGMTController.deleteBloodUnit(bloodUnitsList.getSelectedValue()));
+		btnDeleteBloodUnit.addActionListener(e -> {
+			BloodUnit bloodUnit = bloodUnitsList.getSelectedValue();
+
+			new Thread(() -> bloodMGMTController.deleteBloodUnit(bloodUnit)).start();
+		});
 
 		btnAddReservation.addActionListener(e -> {
 			Reservation reservation = new Reservation(txtReservationId.getText(), txtReservationBloodUnitId.getText(),
 					txtRequestingWardName.getText());
 
-			bloodMGMTController.newReservation(reservation);
+			new Thread(() -> bloodMGMTController.newReservation(reservation)).start();
 		});
 
-		btnDeleteReservation
-				.addActionListener(e -> bloodMGMTController.deleteReservation(reservationsList.getSelectedValue()));
+		btnDeleteReservation.addActionListener(e -> {
+			Reservation reservation = reservationsList.getSelectedValue();
+
+			new Thread(() -> bloodMGMTController.deleteReservation(reservation)).start();
+		});
 	}
 
 	DefaultListModel<BloodUnit> getBloodUnitsListModel() {
@@ -377,45 +384,52 @@ public class BloodMGMTSwingView extends JFrame implements BloodMGMTView {
 
 	@Override
 	public void showAvailableBloodUnits(List<BloodUnit> bloodUnits) {
-		bloodUnits.stream().forEach(bloodUnitsListModel::addElement);
+		SwingUtilities.invokeLater(() -> bloodUnits.forEach(bloodUnitsListModel::addElement));
 	}
 
 	@Override
 	public void showReservations(List<Reservation> reservations) {
-		reservations.stream().forEach(reservationsListModel::addElement);
+		SwingUtilities.invokeLater(() -> reservations.forEach(reservationsListModel::addElement));
 	}
 
 	@Override
 	public void showError(String message, BloodUnit bloodUnit) {
-		errorMessageLabel.setText(message + ": " + bloodUnit);
+		SwingUtilities.invokeLater(() -> errorMessageLabel.setText(message + ": " + bloodUnit));
 	}
 
 	@Override
 	public void bloodUnitAdded(BloodUnit bloodUnit) {
-		bloodUnitsListModel.addElement(bloodUnit);
-		resetErrorLabel();
+		SwingUtilities.invokeLater(() -> {
+			bloodUnitsListModel.addElement(bloodUnit);
+			resetErrorLabel();
+		});
 	}
 
 	@Override
 	public void bloodUnitRemoved(BloodUnit bloodUnit) {
-		bloodUnitsListModel.removeElement(bloodUnit);
-		resetErrorLabel();
+		SwingUtilities.invokeLater(() -> {
+			bloodUnitsListModel.removeElement(bloodUnit);
+			resetErrorLabel();
+		});
 	}
 
 	@Override
 	public void reservationAdded(Reservation reservation) {
-		reservationsListModel.addElement(reservation);
-		resetErrorLabel();
+		SwingUtilities.invokeLater(() -> {
+			reservationsListModel.addElement(reservation);
+			resetErrorLabel();
+		});
 	}
 
 	@Override
 	public void reservationRemoved(Reservation reservation) {
-		reservationsListModel.removeElement(reservation);
-		resetErrorLabel();
+		SwingUtilities.invokeLater(() -> {
+			reservationsListModel.removeElement(reservation);
+			resetErrorLabel();
+		});
 	}
 
 	private void resetErrorLabel() {
 		errorMessageLabel.setText(" ");
 	}
-
 }

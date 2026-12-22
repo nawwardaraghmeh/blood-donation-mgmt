@@ -1,9 +1,11 @@
 package ast.blood.donation.mgmt.view.swing;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import java.net.InetSocketAddress;
 import java.time.LocalDate;
+import java.util.concurrent.TimeUnit;
 
 import org.assertj.swing.annotation.GUITest;
 import org.assertj.swing.core.matcher.JButtonMatcher;
@@ -97,10 +99,10 @@ public class BloodMGMTSwingViewIT extends AssertJSwingJUnitTestCase {
 		bloodUnitRepo.save(bloodUnit1);
 		bloodUnitRepo.save(bloodUnit2);
 
-		GuiActionRunner.execute(() -> bloodMGMTController.allAvailableBloodUnits());
+		bloodMGMTController.allAvailableBloodUnits();
 
-		assertThat(window.list("bloodUnitsList").contents()).containsExactly(bloodUnit1.toString(),
-				bloodUnit2.toString());
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(window.list("bloodUnitsList").contents())
+				.containsExactly(bloodUnit1.toString(), bloodUnit2.toString()));
 	}
 
 	@Test
@@ -112,10 +114,10 @@ public class BloodMGMTSwingViewIT extends AssertJSwingJUnitTestCase {
 		reservationRepo.save(reservation1);
 		reservationRepo.save(reservation2);
 
-		GuiActionRunner.execute(() -> bloodMGMTController.allReservations());
+		bloodMGMTController.allReservations();
 
-		assertThat(window.list("reservationsList").contents()).containsExactly(reservation1.toString(),
-				reservation2.toString());
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(window.list("reservationsList").contents())
+				.containsExactly(reservation1.toString(), reservation2.toString()));
 	}
 
 	@Test
@@ -129,15 +131,16 @@ public class BloodMGMTSwingViewIT extends AssertJSwingJUnitTestCase {
 
 		window.button(JButtonMatcher.withText("Add Blood Unit")).click();
 
-		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 01, 21));
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 1, 21));
 
-		assertThat(window.list("bloodUnitsList").contents()).containsExactly(bloodUnit.toString());
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(
+				() -> assertThat(window.list("bloodUnitsList").contents()).containsExactly(bloodUnit.toString()));
 	}
 
 	@Test
 	@GUITest
 	public void testAddBloodUnitButtonError() {
-		BloodUnit existingBloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 01, 21));
+		BloodUnit existingBloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 1, 21));
 
 		bloodUnitRepo.save(existingBloodUnit);
 
@@ -149,17 +152,23 @@ public class BloodMGMTSwingViewIT extends AssertJSwingJUnitTestCase {
 
 		window.button(JButtonMatcher.withText("Add Blood Unit")).click();
 
-		assertThat(window.list("bloodUnitsList").contents()).isEmpty();
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
+			assertThat(window.list("bloodUnitsList").contents()).isEmpty();
 
-		window.label("errorMessageLabel").requireText("Already existing blood unit with id 1: " + existingBloodUnit);
+			window.label("errorMessageLabel")
+					.requireText("Already existing blood unit with id 1: " + existingBloodUnit);
+		});
 	}
 
 	@Test
 	@GUITest
 	public void testAddReservationButtonSuccess() {
-		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 01, 21));
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 1, 21));
 
-		GuiActionRunner.execute(() -> bloodMGMTController.newBloodUnit(bloodUnit));
+		bloodMGMTController.newBloodUnit(bloodUnit);
+
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(
+				() -> assertThat(window.list("bloodUnitsList").contents()).containsExactly(bloodUnit.toString()));
 
 		window.list("bloodUnitsList").selectItem(0);
 
@@ -171,17 +180,21 @@ public class BloodMGMTSwingViewIT extends AssertJSwingJUnitTestCase {
 
 		Reservation reservation = new Reservation("res1", "1", "ward1");
 
-		assertThat(window.list("reservationsList").contents()).containsExactly(reservation.toString());
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(
+				() -> assertThat(window.list("reservationsList").contents()).containsExactly(reservation.toString()));
 	}
 
 	@Test
 	@GUITest
 	public void testAddReservationButtonError() {
-		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 01, 21));
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 1, 21));
 
 		Reservation existingReservation = new Reservation("res1", "1", "ward1");
 
-		GuiActionRunner.execute(() -> bloodMGMTController.newBloodUnit(bloodUnit));
+		bloodMGMTController.newBloodUnit(bloodUnit);
+
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(
+				() -> assertThat(window.list("bloodUnitsList").contents()).containsExactly(bloodUnit.toString()));
 
 		reservationRepo.save(existingReservation);
 
@@ -193,9 +206,11 @@ public class BloodMGMTSwingViewIT extends AssertJSwingJUnitTestCase {
 
 		window.button(JButtonMatcher.withText("Add Reservation")).click();
 
-		assertThat(window.list("reservationsList").contents()).isEmpty();
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
+			assertThat(window.list("reservationsList").contents()).isEmpty();
 
-		window.label("errorMessageLabel").requireText("Blood unit with id 1 is already reserved: null");
+			window.label("errorMessageLabel").requireText("Blood unit with id 1 is already reserved: null");
+		});
 	}
 
 	@Test
@@ -203,13 +218,17 @@ public class BloodMGMTSwingViewIT extends AssertJSwingJUnitTestCase {
 	public void testDeleteBloodUnitButtonSuccess() {
 		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 5, 10));
 
-		GuiActionRunner.execute(() -> bloodMGMTController.newBloodUnit(bloodUnit));
+		bloodMGMTController.newBloodUnit(bloodUnit);
+
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(
+				() -> assertThat(window.list("bloodUnitsList").contents()).containsExactly(bloodUnit.toString()));
 
 		window.list("bloodUnitsList").selectItem(0);
 
 		window.button(JButtonMatcher.withText("Delete Selected Blood Unit")).click();
 
-		assertThat(window.list("bloodUnitsList").contents()).isEmpty();
+		await().atMost(5, TimeUnit.SECONDS)
+				.untilAsserted(() -> assertThat(window.list("bloodUnitsList").contents()).isEmpty());
 	}
 
 	@Test
@@ -223,9 +242,11 @@ public class BloodMGMTSwingViewIT extends AssertJSwingJUnitTestCase {
 
 		window.button(JButtonMatcher.withText("Delete Selected Blood Unit")).click();
 
-		assertThat(window.list("bloodUnitsList").contents()).containsExactly(bloodUnit.toString());
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
+			assertThat(window.list("bloodUnitsList").contents()).containsExactly(bloodUnit.toString());
 
-		window.label("errorMessageLabel").requireText("No existing blood unit with id 1: " + bloodUnit);
+			window.label("errorMessageLabel").requireText("No existing blood unit with id 1: " + bloodUnit);
+		});
 	}
 
 	@Test
@@ -233,13 +254,17 @@ public class BloodMGMTSwingViewIT extends AssertJSwingJUnitTestCase {
 	public void testDeleteReservationButtonSuccess() {
 		Reservation reservation = new Reservation("res1", "1", "ward1");
 
-		GuiActionRunner.execute(() -> bloodMGMTController.newReservation(reservation));
+		bloodMGMTController.newReservation(reservation);
+
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(
+				() -> assertThat(window.list("reservationsList").contents()).containsExactly(reservation.toString()));
 
 		window.list("reservationsList").selectItem(0);
 
 		window.button(JButtonMatcher.withText("Delete Selected Reservation")).click();
 
-		assertThat(window.list("reservationsList").contents()).isEmpty();
+		await().atMost(5, TimeUnit.SECONDS)
+				.untilAsserted(() -> assertThat(window.list("reservationsList").contents()).isEmpty());
 	}
 
 	@Test
@@ -253,8 +278,10 @@ public class BloodMGMTSwingViewIT extends AssertJSwingJUnitTestCase {
 
 		window.button(JButtonMatcher.withText("Delete Selected Reservation")).click();
 
-		assertThat(window.list("reservationsList").contents()).containsExactly(reservation.toString());
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
+			assertThat(window.list("reservationsList").contents()).containsExactly(reservation.toString());
 
-		window.label("errorMessageLabel").requireText("No existing reservation for blood unit with id 1: null");
+			window.label("errorMessageLabel").requireText("No existing reservation for blood unit with id 1: null");
+		});
 	}
 }

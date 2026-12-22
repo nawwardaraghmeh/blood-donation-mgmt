@@ -1,10 +1,13 @@
 package ast.blood.donation.mgmt.view.swing;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.concurrent.TimeUnit;
 
 import javax.swing.DefaultListModel;
 
@@ -28,6 +31,8 @@ import ast.blood.donation.mgmt.model.Reservation;
 
 @RunWith(GUITestRunner.class)
 public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
+
+	private static final int TIMEOUT = 5000;
 
 	private FrameFixture window;
 	private BloodMGMTSwingView bloodMGMTSwingView;
@@ -80,7 +85,7 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.button(JButtonMatcher.withText("Delete Selected Blood Unit")).requireDisabled();
 		window.list("bloodUnitsList");
 
-		// reservation form
+		// res form
 		window.label(JLabelMatcher.withText("Reservation ID"));
 		window.textBox("reservationIdTextBox").requireEnabled();
 
@@ -94,7 +99,7 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.button(JButtonMatcher.withText("Delete Selected Reservation")).requireDisabled();
 		window.list("reservationsList");
 
-		// error message
+		// error msg
 		window.label("errorMessageLabel").requireText(" ");
 	}
 
@@ -268,12 +273,12 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		BloodUnit bloodUnit1 = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31));
 		BloodUnit bloodUnit2 = new BloodUnit("2", "Swift", "B+", 500, LocalDate.of(2028, 1, 15));
 
-		GuiActionRunner
-				.execute(() -> bloodMGMTSwingView.showAvailableBloodUnits(Arrays.asList(bloodUnit1, bloodUnit2)));
+		bloodMGMTSwingView.showAvailableBloodUnits(Arrays.asList(bloodUnit1, bloodUnit2));
 
-		String[] listContents = window.list("bloodUnitsList").contents();
-
-		assertThat(listContents).containsExactly(bloodUnit1.toString(), bloodUnit2.toString());
+		await().atMost(TIMEOUT, TimeUnit.MILLISECONDS).untilAsserted(() -> {
+			String[] listContents = window.list("bloodUnitsList").contents();
+			assertThat(listContents).containsExactly(bloodUnit1.toString(), bloodUnit2.toString());
+		});
 	}
 
 	@Test
@@ -282,11 +287,12 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		Reservation reservation1 = new Reservation("res1", "1", "ward1");
 		Reservation reservation2 = new Reservation("res2", "2", "ward2");
 
-		GuiActionRunner.execute(() -> bloodMGMTSwingView.showReservations(Arrays.asList(reservation1, reservation2)));
+		bloodMGMTSwingView.showReservations(Arrays.asList(reservation1, reservation2));
 
-		String[] listContents = window.list("reservationsList").contents();
-
-		assertThat(listContents).containsExactly(reservation1.toString(), reservation2.toString());
+		await().atMost(TIMEOUT, TimeUnit.MILLISECONDS).untilAsserted(() -> {
+			String[] listContents = window.list("reservationsList").contents();
+			assertThat(listContents).containsExactly(reservation1.toString(), reservation2.toString());
+		});
 	}
 
 	@Test
@@ -294,9 +300,10 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 	public void testShowErrorShouldShowTheMessageInTheErrorLabel() {
 		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31));
 
-		GuiActionRunner.execute(() -> bloodMGMTSwingView.showError("error message", bloodUnit));
+		bloodMGMTSwingView.showError("error message", bloodUnit);
 
-		window.label("errorMessageLabel").requireText("error message: " + bloodUnit);
+		await().atMost(TIMEOUT, TimeUnit.MILLISECONDS)
+				.untilAsserted(() -> window.label("errorMessageLabel").requireText("error message: " + bloodUnit));
 	}
 
 	@Test
@@ -304,12 +311,13 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 	public void testBloodUnitAddedShouldAddTheBloodUnitToTheListAndResetTheErrorLabel() {
 		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31));
 
-		GuiActionRunner.execute(() -> bloodMGMTSwingView.bloodUnitAdded(bloodUnit));
+		bloodMGMTSwingView.bloodUnitAdded(bloodUnit);
 
-		String[] listContents = window.list("bloodUnitsList").contents();
-
-		assertThat(listContents).containsExactly(bloodUnit.toString());
-		window.label("errorMessageLabel").requireText(" ");
+		await().atMost(TIMEOUT, TimeUnit.MILLISECONDS).untilAsserted(() -> {
+			String[] listContents = window.list("bloodUnitsList").contents();
+			assertThat(listContents).containsExactly(bloodUnit.toString());
+			window.label("errorMessageLabel").requireText(" ");
+		});
 	}
 
 	@Test
@@ -327,14 +335,14 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		});
 
 		// execute
-		GuiActionRunner.execute(() -> bloodMGMTSwingView
-				.bloodUnitRemoved(new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31))));
+		bloodMGMTSwingView.bloodUnitRemoved(new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31)));
 
 		// verify
-		String[] listContents = window.list("bloodUnitsList").contents();
-
-		assertThat(listContents).containsExactly(bloodUnit2.toString());
-		window.label("errorMessageLabel").requireText(" ");
+		await().atMost(TIMEOUT, TimeUnit.MILLISECONDS).untilAsserted(() -> {
+			String[] listContents = window.list("bloodUnitsList").contents();
+			assertThat(listContents).containsExactly(bloodUnit2.toString());
+			window.label("errorMessageLabel").requireText(" ");
+		});
 	}
 
 	@Test
@@ -342,19 +350,19 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 	public void testReservationAddedShouldAddTheReservationToTheListAndResetTheErrorLabel() {
 		Reservation reservation = new Reservation("res1", "1", "ward1");
 
-		GuiActionRunner.execute(() -> bloodMGMTSwingView.reservationAdded(reservation));
+		bloodMGMTSwingView.reservationAdded(reservation);
 
-		String[] listContents = window.list("reservationsList").contents();
-
-		assertThat(listContents).containsExactly(reservation.toString());
-		window.label("errorMessageLabel").requireText(" ");
+		await().atMost(TIMEOUT, TimeUnit.MILLISECONDS).untilAsserted(() -> {
+			String[] listContents = window.list("reservationsList").contents();
+			assertThat(listContents).containsExactly(reservation.toString());
+			window.label("errorMessageLabel").requireText(" ");
+		});
 	}
 
 	@Test
 	@GUITest
 	public void testReservationRemovedShouldRemoveTheReservationFromTheListAndResetTheErrorLabel() {
 		Reservation reservation1 = new Reservation("res1", "1", "ward1");
-
 		Reservation reservation2 = new Reservation("res2", "2", "ward2");
 
 		// setup
@@ -366,13 +374,14 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 		});
 
 		// execute
-		GuiActionRunner.execute(() -> bloodMGMTSwingView.reservationRemoved(new Reservation("res1", "1", "ward1")));
+		bloodMGMTSwingView.reservationRemoved(new Reservation("res1", "1", "ward1"));
 
 		// verify
-		String[] listContents = window.list("reservationsList").contents();
-
-		assertThat(listContents).containsExactly(reservation2.toString());
-		window.label("errorMessageLabel").requireText(" ");
+		await().atMost(TIMEOUT, TimeUnit.MILLISECONDS).untilAsserted(() -> {
+			String[] listContents = window.list("reservationsList").contents();
+			assertThat(listContents).containsExactly(reservation2.toString());
+			window.label("errorMessageLabel").requireText(" ");
+		});
 	}
 
 	@Test
@@ -386,7 +395,8 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 
 		window.button(JButtonMatcher.withText("Add Blood Unit")).click();
 
-		verify(bloodMGMTController).newBloodUnit(new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31)));
+		verify(bloodMGMTController, timeout(TIMEOUT))
+				.newBloodUnit(new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 12, 31)));
 	}
 
 	@Test
@@ -406,7 +416,7 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 
 		window.button(JButtonMatcher.withText("Delete Selected Blood Unit")).click();
 
-		verify(bloodMGMTController).deleteBloodUnit(bloodUnit2);
+		verify(bloodMGMTController, timeout(TIMEOUT)).deleteBloodUnit(bloodUnit2);
 	}
 
 	@Test
@@ -424,7 +434,7 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 
 		window.button(JButtonMatcher.withText("Add Reservation")).click();
 
-		verify(bloodMGMTController).newReservation(new Reservation("res1", "1", "ward1"));
+		verify(bloodMGMTController, timeout(TIMEOUT)).newReservation(new Reservation("res1", "1", "ward1"));
 	}
 
 	@Test
@@ -444,7 +454,7 @@ public class BloodMGMTSwingViewTest extends AssertJSwingJUnitTestCase {
 
 		window.button(JButtonMatcher.withText("Delete Selected Reservation")).click();
 
-		verify(bloodMGMTController).deleteReservation(reservation2);
+		verify(bloodMGMTController, timeout(TIMEOUT)).deleteReservation(reservation2);
 	}
 
 	private void clearTextFields(JTextComponentFixture... textFields) {
