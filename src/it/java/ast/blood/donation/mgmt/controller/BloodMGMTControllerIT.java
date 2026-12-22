@@ -81,4 +81,22 @@ public class BloodMGMTControllerIT {
 
 		verify(bloodMGMTView).showReservations(asList(reservation1, reservation2));
 	}
+
+	@Test
+	public void testNewBloodUnit() {
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 5, 10));
+
+		bloodMGMTController.newBloodUnit(bloodUnit);
+
+		verify(bloodMGMTView).bloodUnitAdded(bloodUnit);
+	}
+
+	@Test
+	public void testNewReservation() {
+		Reservation reservation = new Reservation("res1", "1", "ward1");
+
+		bloodMGMTController.newReservation(reservation);
+
+		verify(bloodMGMTView).reservationAdded(reservation);
+	}
 }
