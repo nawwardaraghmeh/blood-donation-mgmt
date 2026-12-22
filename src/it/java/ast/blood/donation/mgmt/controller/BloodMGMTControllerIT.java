@@ -99,4 +99,26 @@ public class BloodMGMTControllerIT {
 
 		verify(bloodMGMTView).reservationAdded(reservation);
 	}
+
+	@Test
+	public void testDeleteBloodUnit() {
+		BloodUnit bloodUnit = new BloodUnit("1", "Robin", "A+", 450, LocalDate.of(2027, 5, 10));
+
+		bloodUnitRepo.save(bloodUnit);
+
+		bloodMGMTController.deleteBloodUnit(bloodUnit);
+
+		verify(bloodMGMTView).bloodUnitRemoved(bloodUnit);
+	}
+
+	@Test
+	public void testDeleteReservation() {
+		Reservation reservation = new Reservation("res1", "1", "ward1");
+
+		reservationRepo.save(reservation);
+
+		bloodMGMTController.deleteReservation(reservation);
+
+		verify(bloodMGMTView).reservationRemoved(reservation);
+	}
 }
