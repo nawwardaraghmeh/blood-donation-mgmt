@@ -5,7 +5,7 @@ import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
-import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.MongoDBContainer;
 
 import com.mongodb.MongoClient;
 import com.mongodb.ServerAddress;
@@ -25,10 +25,10 @@ import org.bson.Document;
 
 public class BloodUnitMongoRepoTestcontainersIT {
 
-	@SuppressWarnings("rawtypes")
 	@ClassRule
-	public static final GenericContainer mongo = new GenericContainer("mongo:4.4.3").withExposedPorts(27017);
 
+	public static final MongoDBContainer mongo = new MongoDBContainer("mongo:4.4.3");
+	
 	private MongoClient client;
 	private BloodUnitMongoRepo bloodUnitRepo;
 	private MongoCollection<Document> bloodUnitCollection;
