@@ -181,29 +181,26 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 				.anySatisfy(e -> assertThat(e).contains("res1", "Careggi Ospedale"));
 	}
 
+	@Test
+	@GUITest
+	public void testAddReservationForAlreadyReservedBloodUnitShouldShowError() {
+		window.list("bloodUnitsList").clickItem(Pattern.compile(".*" + BLOOD_UNIT_FIXTURE_1_DONOR + ".*"));
+
+		window.textBox("reservationIdTextBox").enterText("res3");
+		window.textBox("reservationBloodUnitIdTextBox").enterText(BLOOD_UNIT_FIXTURE_1_ID);
+		window.textBox("requestingWardNameTextBox").enterText("Santa Maria Nuova");
+
+		window.button(JButtonMatcher.withText("Add Reservation")).click();
+
+		assertThat(window.label("errorMessageLabel").text()).contains(BLOOD_UNIT_FIXTURE_1_ID);
+	}
+
 	private void addTestBloodUnitToDatabase(String id, String donorName, String bloodType, int volumeML,
 			LocalDate expiryDate) {
 
 		mongoClient.getDatabase(DB_NAME).getCollection(BLOOD_UNIT_COLLECTION)
 				.insertOne(new Document().append("id", id).append("donorName", donorName).append("bloodType", bloodType)
 						.append("volumeML", volumeML).append("expiryDate", expiryDate.toString()));
-	}
-
-	@Test
-	@GUITest
-	public void testAddReservationWithDuplicateIdShouldShowError() {
-
-		window.list("bloodUnitsList").clickItem(Pattern.compile(".*" + BLOOD_UNIT_FIXTURE_1_DONOR + ".*"));
-
-		window.textBox("reservationIdTextBox").enterText(RESERVATION_FIXTURE_1_ID);
-
-		window.textBox("reservationBloodUnitIdTextBox").enterText(BLOOD_UNIT_FIXTURE_1_ID);
-
-		window.textBox("requestingWardNameTextBox").enterText("Careggi Ospedale");
-
-		window.button(JButtonMatcher.withText("Add Reservation")).click();
-
-		assertThat(window.label("errorMessageLabel").text()).isNotEmpty();
 	}
 
 	private void removeTestBloodUnitFromDatabase(String id) {
