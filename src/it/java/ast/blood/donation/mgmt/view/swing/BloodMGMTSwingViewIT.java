@@ -60,7 +60,8 @@ public class BloodMGMTSwingViewIT extends AssertJSwingJUnitTestCase {
 	protected void onSetUp() {
 		mongoClient = new MongoClient(new ServerAddress(serverAddress));
 
-		bloodUnitRepo = new BloodUnitMongoRepo(mongoClient);
+		bloodUnitRepo = new BloodUnitMongoRepo(mongoClient, BloodUnitMongoRepo.DB_NAME,
+				BloodUnitMongoRepo.COLLECTION_NAME);
 		reservationRepo = new ReservationMongoRepo(mongoClient);
 
 		for (var bloodUnit : bloodUnitRepo.findAll()) {

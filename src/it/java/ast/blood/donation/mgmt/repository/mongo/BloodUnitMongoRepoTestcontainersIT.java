@@ -28,7 +28,7 @@ public class BloodUnitMongoRepoTestcontainersIT {
 	@ClassRule
 
 	public static final MongoDBContainer mongo = new MongoDBContainer("mongo:4.4.3");
-	
+
 	private MongoClient client;
 	private BloodUnitMongoRepo bloodUnitRepo;
 	private MongoCollection<Document> bloodUnitCollection;
@@ -37,7 +37,7 @@ public class BloodUnitMongoRepoTestcontainersIT {
 	public void setup() {
 		client = new MongoClient(new ServerAddress(mongo.getHost(), mongo.getMappedPort(27017)));
 
-		bloodUnitRepo = new BloodUnitMongoRepo(client);
+		bloodUnitRepo = new BloodUnitMongoRepo(client, BloodUnitMongoRepo.DB_NAME, BloodUnitMongoRepo.COLLECTION_NAME);
 
 		MongoDatabase database = client.getDatabase(BloodUnitMongoRepo.DB_NAME);
 
