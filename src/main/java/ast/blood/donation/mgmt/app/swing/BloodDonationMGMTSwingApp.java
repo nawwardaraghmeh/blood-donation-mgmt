@@ -1,4 +1,4 @@
-package ast.blood.donation.mgmt.app;
+package ast.blood.donation.mgmt.app.swing;
 
 import java.awt.EventQueue;
 import java.util.concurrent.Callable;
@@ -15,7 +15,7 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
 @Command(mixinStandardHelpOptions = true)
-public class BloodDonationMGMTApp implements Callable<Void> {
+public class BloodDonationMGMTSwingApp implements Callable<Void> {
 
 	@Option(names = { "--mongo-host" }, description = "MongoDB host address")
 	private String mongoHost = "localhost";
@@ -33,7 +33,7 @@ public class BloodDonationMGMTApp implements Callable<Void> {
 	private String reservationCollection = ReservationMongoRepo.COLLECTION_NAME;
 
 	public static void main(String[] args) {
-		new CommandLine(new BloodDonationMGMTApp()).execute(args);
+		new CommandLine(new BloodDonationMGMTSwingApp()).execute(args);
 	}
 
 	@Override
