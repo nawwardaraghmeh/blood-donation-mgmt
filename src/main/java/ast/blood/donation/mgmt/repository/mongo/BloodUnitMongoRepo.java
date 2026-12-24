@@ -21,8 +21,8 @@ public class BloodUnitMongoRepo implements BloodUnitRepo {
 
 	private MongoCollection<Document> bloodUnitCollection;
 
-	public BloodUnitMongoRepo(MongoClient client) {
-		bloodUnitCollection = client.getDatabase(DB_NAME).getCollection(COLLECTION_NAME);
+	public BloodUnitMongoRepo(MongoClient client, String databaseName, String collectionName) {
+		bloodUnitCollection = client.getDatabase(databaseName).getCollection(collectionName);
 	}
 
 	@Override
@@ -47,9 +47,10 @@ public class BloodUnitMongoRepo implements BloodUnitRepo {
 
 	@Override
 	public void save(BloodUnit bloodUnit) {
-		bloodUnitCollection.insertOne(new Document().append("id", bloodUnit.getId())
-				.append("donorName", bloodUnit.getDonorName()).append("bloodType", bloodUnit.getBloodType())
-				.append("volumeML", bloodUnit.getVolumeML()).append("expiryDate", bloodUnit.getExpiryDate().toString()));
+		bloodUnitCollection
+				.insertOne(new Document().append("id", bloodUnit.getId()).append("donorName", bloodUnit.getDonorName())
+						.append("bloodType", bloodUnit.getBloodType()).append("volumeML", bloodUnit.getVolumeML())
+						.append("expiryDate", bloodUnit.getExpiryDate().toString()));
 	}
 
 	@Override

@@ -46,7 +46,7 @@ public class BloodUnitMongoTest {
 	@Before
 	public void setup() {
 		client = new MongoClient(new ServerAddress(serverAddress));
-		bloodUnitRepo = new BloodUnitMongoRepo(client);
+		bloodUnitRepo = new BloodUnitMongoRepo(client, BloodUnitMongoRepo.DB_NAME, BloodUnitMongoRepo.COLLECTION_NAME);
 		MongoDatabase database = client.getDatabase(BloodUnitMongoRepo.DB_NAME);
 		database.drop();
 		bloodUnitCollection = database.getCollection(BloodUnitMongoRepo.COLLECTION_NAME);

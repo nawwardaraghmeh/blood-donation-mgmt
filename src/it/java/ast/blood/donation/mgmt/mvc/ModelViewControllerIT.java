@@ -45,8 +45,10 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 
 		mongoClient = new MongoClient(new ServerAddress(mongo.getHost(), mongo.getMappedPort(27017)));
 
-		bloodUnitRepo = new BloodUnitMongoRepo(mongoClient);
-		reservationRepo = new ReservationMongoRepo(mongoClient);
+		bloodUnitRepo = new BloodUnitMongoRepo(mongoClient, BloodUnitMongoRepo.DB_NAME,
+				BloodUnitMongoRepo.COLLECTION_NAME);
+		reservationRepo = new ReservationMongoRepo(mongoClient, ReservationMongoRepo.DB_NAME,
+				ReservationMongoRepo.COLLECTION_NAME);
 
 		for (BloodUnit bloodUnit : bloodUnitRepo.findAll()) {
 			bloodUnitRepo.deleteById(bloodUnit.getId());

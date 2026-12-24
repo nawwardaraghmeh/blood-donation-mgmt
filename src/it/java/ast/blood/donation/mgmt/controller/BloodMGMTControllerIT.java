@@ -45,8 +45,9 @@ public class BloodMGMTControllerIT {
 
 		client = new MongoClient(new ServerAddress("localhost", mongoPort));
 
-		bloodUnitRepo = new BloodUnitMongoRepo(client);
-		reservationRepo = new ReservationMongoRepo(client);
+		bloodUnitRepo = new BloodUnitMongoRepo(client, BloodUnitMongoRepo.DB_NAME, BloodUnitMongoRepo.COLLECTION_NAME);
+		reservationRepo = new ReservationMongoRepo(client, ReservationMongoRepo.DB_NAME,
+				ReservationMongoRepo.COLLECTION_NAME);
 
 		for (BloodUnit bloodUnit : bloodUnitRepo.findAll()) {
 			bloodUnitRepo.deleteById(bloodUnit.getId());
