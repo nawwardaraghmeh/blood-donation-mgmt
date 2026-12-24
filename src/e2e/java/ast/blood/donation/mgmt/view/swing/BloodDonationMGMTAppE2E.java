@@ -205,6 +205,18 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 		assertThat(window.list("reservationsList").contents()).noneMatch(e -> e.contains(RESERVATION_FIXTURE_1_WARD));
 	}
 
+	@Test
+	@GUITest
+	public void testDeleteReservationError() {
+		window.list("reservationsList").selectItem(Pattern.compile(".*" + RESERVATION_FIXTURE_1_WARD + ".*"));
+
+		removeTestReservationFromDatabase(RESERVATION_FIXTURE_1_ID);
+
+		window.button(JButtonMatcher.withText("Delete Selected Reservation")).click();
+
+		assertThat(window.label("errorMessageLabel").text()).contains(BLOOD_UNIT_FIXTURE_1_ID);
+	}
+
 	private void addTestBloodUnitToDatabase(String id, String donorName, String bloodType, int volumeML,
 			LocalDate expiryDate) {
 
@@ -222,5 +234,9 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 
 		mongoClient.getDatabase(DB_NAME).getCollection(RESERVATION_COLLECTION).insertOne(new Document().append("id", id)
 				.append("bloodUnitId", bloodUnitId).append("requestingWardName", requestingWardName));
+	}
+
+	private void removeTestReservationFromDatabase(String id) {
+		mongoClient.getDatabase(DB_NAME).getCollection(RESERVATION_COLLECTION).deleteOne(Filters.eq("id", id));
 	}
 }
