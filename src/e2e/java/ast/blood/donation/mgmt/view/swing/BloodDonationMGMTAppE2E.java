@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.swing.launcher.ApplicationLauncher.application;
 
 import java.time.LocalDate;
+import java.util.regex.Pattern;
 
 @RunWith(GUITestRunner.class)
 public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
@@ -116,6 +117,17 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 
 		assertThat(window.label("errorMessageLabel").text()).contains(BLOOD_UNIT_FIXTURE_1_ID,
 				BLOOD_UNIT_FIXTURE_1_DONOR);
+	}
+
+	@Test
+	@GUITest
+	public void testDeleteBloodUnitSuccess() {
+
+		window.list("bloodUnitsList").selectItem(Pattern.compile(".*" + BLOOD_UNIT_FIXTURE_1_DONOR + ".*"));
+
+		window.button(JButtonMatcher.withText("Delete Selected Blood Unit")).click();
+
+		assertThat(window.list("bloodUnitsList").contents()).noneMatch(e -> e.contains(BLOOD_UNIT_FIXTURE_1_DONOR));
 	}
 
 	private void addTestBloodUnitToDatabase(String id, String donorName, String bloodType, int volumeML,
