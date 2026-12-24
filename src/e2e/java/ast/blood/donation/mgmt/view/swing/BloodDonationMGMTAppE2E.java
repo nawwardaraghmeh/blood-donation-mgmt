@@ -195,6 +195,16 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 		assertThat(window.label("errorMessageLabel").text()).contains(BLOOD_UNIT_FIXTURE_1_ID);
 	}
 
+	@Test
+	@GUITest
+	public void testDeleteReservationSuccess() {
+		window.list("reservationsList").selectItem(Pattern.compile(".*" + RESERVATION_FIXTURE_1_WARD + ".*"));
+
+		window.button(JButtonMatcher.withText("Delete Selected Reservation")).click();
+
+		assertThat(window.list("reservationsList").contents()).noneMatch(e -> e.contains(RESERVATION_FIXTURE_1_WARD));
+	}
+
 	private void addTestBloodUnitToDatabase(String id, String donorName, String bloodType, int volumeML,
 			LocalDate expiryDate) {
 
