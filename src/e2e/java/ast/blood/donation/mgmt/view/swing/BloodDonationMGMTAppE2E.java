@@ -1,6 +1,7 @@
 package ast.blood.donation.mgmt.view.swing;
 
 import org.junit.ClassRule;
+import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.testcontainers.containers.MongoDBContainer;
@@ -9,6 +10,7 @@ import com.mongodb.MongoClient;
 
 import javax.swing.JFrame;
 
+import org.assertj.swing.annotation.GUITest;
 import org.assertj.swing.core.GenericTypeMatcher;
 import org.assertj.swing.fixture.FrameFixture;
 import org.assertj.swing.junit.runner.GUITestRunner;
@@ -16,6 +18,7 @@ import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
 import org.bson.Document;
 import org.assertj.swing.finder.WindowFinder;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.swing.launcher.ApplicationLauncher.application;
 
 import java.time.LocalDate;
@@ -30,6 +33,12 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 	private MongoClient mongoClient;
 	private FrameFixture window;
 
+	private static final String BLOOD_UNIT_FIXTURE_1_ID = "1";
+	private static final String BLOOD_UNIT_FIXTURE_1_DONOR = "Robin";
+
+	private static final String BLOOD_UNIT_FIXTURE_2_ID = "2";
+	private static final String BLOOD_UNIT_FIXTURE_2_DONOR = "Ramiz";
+
 	@ClassRule
 	public static final MongoDBContainer mongo = new MongoDBContainer("mongo:4.4.18");
 
@@ -43,10 +52,13 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 
 		mongoClient.getDatabase(DB_NAME).drop();
 
-		addTestBloodUnitToDatabase("1", "Robin", "A+", 450, LocalDate.of(2030, 10, 10));
-		addTestBloodUnitToDatabase("2", "Ramiz", "O-", 500, LocalDate.of(2030, 10, 01));
+		addTestBloodUnitToDatabase(BLOOD_UNIT_FIXTURE_1_ID, BLOOD_UNIT_FIXTURE_1_DONOR, "A+", 450,
+				LocalDate.of(2027, 06, 15));
 
-		application("ast.blood.donation.mgmt.app.swing.BloodDonationMGMTAppSwing")
+		addTestBloodUnitToDatabase(BLOOD_UNIT_FIXTURE_2_ID, BLOOD_UNIT_FIXTURE_2_DONOR, "O-", 500,
+				LocalDate.of(2027, 07, 20));
+
+		application("ast.blood.donation.mgmt.app.swing.BloodDonationMGMTSwingApp")
 				.withArgs("--mongo-host=" + containerIpAddress, "--mongo-port=" + mappedPort, "--db-name=" + DB_NAME,
 						"--blood-unit-collection=" + BLOOD_UNIT_COLLECTION,
 						"--reservation-collection=" + RESERVATION_COLLECTION)
@@ -63,6 +75,15 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 	@Override
 	protected void onTearDown() {
 		mongoClient.close();
+	}
+
+	@Test
+	@GUITest
+	public void testOnStartAllBloodUnitsAreShown() {
+
+		assertThat(window.list("bloodUnitsList").contents())
+				.anySatisfy(e -> assertThat(e).contains(BLOOD_UNIT_FIXTURE_1_ID, BLOOD_UNIT_FIXTURE_1_DONOR))
+				.anySatisfy(e -> assertThat(e).contains(BLOOD_UNIT_FIXTURE_2_ID, BLOOD_UNIT_FIXTURE_2_DONOR));
 	}
 
 	private void addTestBloodUnitToDatabase(String id, String donorName, String bloodType, int volumeML,
