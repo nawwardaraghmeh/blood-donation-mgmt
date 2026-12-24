@@ -102,6 +102,22 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 		assertThat(window.list("bloodUnitsList").contents()).anySatisfy(e -> assertThat(e).contains("10", "New Donor"));
 	}
 
+	@Test
+	@GUITest
+	public void testAddBloodUnitError() {
+		window.textBox("bloodUnitIdTextBox").enterText(BLOOD_UNIT_FIXTURE_1_ID);
+
+		window.textBox("donorNameTextBox").enterText("Another Donor");
+		window.textBox("typeTextBox").enterText("B+");
+		window.textBox("volumeTextBox").enterText("450");
+		window.textBox("expiryDateTextBox").enterText("2027/08/15");
+
+		window.button(JButtonMatcher.withText("Add Blood Unit")).click();
+
+		assertThat(window.label("errorMessageLabel").text()).contains(BLOOD_UNIT_FIXTURE_1_ID,
+				BLOOD_UNIT_FIXTURE_1_DONOR);
+	}
+
 	private void addTestBloodUnitToDatabase(String id, String donorName, String bloodType, int volumeML,
 			LocalDate expiryDate) {
 
