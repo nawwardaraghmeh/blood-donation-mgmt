@@ -12,6 +12,7 @@ import javax.swing.JFrame;
 
 import org.assertj.swing.annotation.GUITest;
 import org.assertj.swing.core.GenericTypeMatcher;
+import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.fixture.FrameFixture;
 import org.assertj.swing.junit.runner.GUITestRunner;
 import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
@@ -80,10 +81,25 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 	@Test
 	@GUITest
 	public void testOnStartAllBloodUnitsAreShown() {
-
 		assertThat(window.list("bloodUnitsList").contents())
 				.anySatisfy(e -> assertThat(e).contains(BLOOD_UNIT_FIXTURE_1_ID, BLOOD_UNIT_FIXTURE_1_DONOR))
 				.anySatisfy(e -> assertThat(e).contains(BLOOD_UNIT_FIXTURE_2_ID, BLOOD_UNIT_FIXTURE_2_DONOR));
+	}
+
+	@Test
+	@GUITest
+	public void testAddBloodUnitSuccess() {
+		window.textBox("bloodUnitIdTextBox").enterText("10");
+		window.textBox("donorNameTextBox").enterText("New Donor");
+		window.textBox("typeTextBox").enterText("B+");
+		window.textBox("volumeTextBox").enterText("450");
+		window.textBox("expiryDateTextBox").enterText("2027/10/10");
+		assertThat(window.button(JButtonMatcher.withText("Add Blood Unit")).isEnabled()).isTrue();
+
+		window.button(JButtonMatcher.withText("Add Blood Unit")).click();
+		System.out.println("Error label: " + window.label("errorMessageLabel").text());
+
+		assertThat(window.list("bloodUnitsList").contents()).anySatisfy(e -> assertThat(e).contains("10", "New Donor"));
 	}
 
 	private void addTestBloodUnitToDatabase(String id, String donorName, String bloodType, int volumeML,
