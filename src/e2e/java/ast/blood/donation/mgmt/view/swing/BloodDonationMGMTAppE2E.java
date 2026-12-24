@@ -13,9 +13,12 @@ import org.assertj.swing.core.GenericTypeMatcher;
 import org.assertj.swing.fixture.FrameFixture;
 import org.assertj.swing.junit.runner.GUITestRunner;
 import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
+import org.bson.Document;
 import org.assertj.swing.finder.WindowFinder;
 
 import static org.assertj.swing.launcher.ApplicationLauncher.application;
+
+import java.time.LocalDate;
 
 @RunWith(GUITestRunner.class)
 public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
@@ -40,6 +43,9 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 
 		mongoClient.getDatabase(DB_NAME).drop();
 
+		addTestBloodUnitToDatabase("1", "Robin", "A+", 450, LocalDate.of(2030, 10, 10));
+		addTestBloodUnitToDatabase("2", "Ramiz", "O-", 500, LocalDate.of(2030, 10, 01));
+
 		application("ast.blood.donation.mgmt.app.swing.BloodDonationMGMTAppSwing")
 				.withArgs("--mongo-host=" + containerIpAddress, "--mongo-port=" + mappedPort, "--db-name=" + DB_NAME,
 						"--blood-unit-collection=" + BLOOD_UNIT_COLLECTION,
@@ -57,5 +63,13 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 	@Override
 	protected void onTearDown() {
 		mongoClient.close();
+	}
+
+	private void addTestBloodUnitToDatabase(String id, String donorName, String bloodType, int volumeML,
+			LocalDate expiryDate) {
+
+		mongoClient.getDatabase(DB_NAME).getCollection(BLOOD_UNIT_COLLECTION)
+				.insertOne(new Document().append("id", id).append("donorName", donorName).append("bloodType", bloodType)
+						.append("volumeML", volumeML).append("expiryDate", expiryDate.toString()));
 	}
 }
