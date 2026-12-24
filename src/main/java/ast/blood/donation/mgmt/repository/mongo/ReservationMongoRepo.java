@@ -20,8 +20,8 @@ public class ReservationMongoRepo implements ReservationRepo {
 
 	private MongoCollection<Document> reservationCollection;
 
-	public ReservationMongoRepo(MongoClient client) {
-		reservationCollection = client.getDatabase(DB_NAME).getCollection(COLLECTION_NAME);
+	public ReservationMongoRepo(MongoClient client, String databaseName, String collectionName) {
+		reservationCollection = client.getDatabase(databaseName).getCollection(collectionName);
 	}
 
 	@Override

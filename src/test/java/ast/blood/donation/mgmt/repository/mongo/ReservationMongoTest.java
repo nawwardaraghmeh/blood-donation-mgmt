@@ -46,7 +46,8 @@ public class ReservationMongoTest {
 	@Before
 	public void setup() {
 		client = new MongoClient(new ServerAddress(serverAddress));
-		reservationRepo = new ReservationMongoRepo(client);
+		reservationRepo = new ReservationMongoRepo(client, ReservationMongoRepo.DB_NAME,
+				ReservationMongoRepo.COLLECTION_NAME);
 		MongoDatabase database = client.getDatabase(ReservationMongoRepo.DB_NAME);
 		database.drop();
 		reservationCollection = database.getCollection(ReservationMongoRepo.COLLECTION_NAME);

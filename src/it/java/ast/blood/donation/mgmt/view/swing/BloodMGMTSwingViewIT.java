@@ -62,7 +62,8 @@ public class BloodMGMTSwingViewIT extends AssertJSwingJUnitTestCase {
 
 		bloodUnitRepo = new BloodUnitMongoRepo(mongoClient, BloodUnitMongoRepo.DB_NAME,
 				BloodUnitMongoRepo.COLLECTION_NAME);
-		reservationRepo = new ReservationMongoRepo(mongoClient);
+		reservationRepo = new ReservationMongoRepo(mongoClient, ReservationMongoRepo.DB_NAME,
+				ReservationMongoRepo.COLLECTION_NAME);
 
 		for (var bloodUnit : bloodUnitRepo.findAll()) {
 			bloodUnitRepo.deleteById(bloodUnit.getId());

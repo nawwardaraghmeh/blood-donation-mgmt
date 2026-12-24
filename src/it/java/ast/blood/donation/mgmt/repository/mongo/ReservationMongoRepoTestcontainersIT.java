@@ -35,7 +35,8 @@ public class ReservationMongoRepoTestcontainersIT {
 	public void setup() {
 		client = new MongoClient(new ServerAddress(mongo.getHost(), mongo.getMappedPort(27017)));
 
-		reservationRepo = new ReservationMongoRepo(client);
+		reservationRepo = new ReservationMongoRepo(client, ReservationMongoRepo.DB_NAME,
+				ReservationMongoRepo.COLLECTION_NAME);
 
 		MongoDatabase database = client.getDatabase(ReservationMongoRepo.DB_NAME);
 
