@@ -7,6 +7,7 @@ import org.junit.runner.RunWith;
 import org.testcontainers.containers.MongoDBContainer;
 
 import com.mongodb.MongoClient;
+import com.mongodb.client.model.Filters;
 
 import javax.swing.JFrame;
 
@@ -130,11 +131,30 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 		assertThat(window.list("bloodUnitsList").contents()).noneMatch(e -> e.contains(BLOOD_UNIT_FIXTURE_1_DONOR));
 	}
 
+	@Test
+	@GUITest
+	public void testDeleteBloodUnitError() {
+
+		window.list("bloodUnitsList").selectItem(Pattern.compile(".*" + BLOOD_UNIT_FIXTURE_1_DONOR + ".*"));
+
+		removeTestBloodUnitFromDatabase(BLOOD_UNIT_FIXTURE_1_ID);
+
+		window.button(JButtonMatcher.withText("Delete Selected Blood Unit")).click();
+
+		assertThat(window.label("errorMessageLabel").text()).contains(BLOOD_UNIT_FIXTURE_1_ID,
+				BLOOD_UNIT_FIXTURE_1_DONOR);
+	}
+
 	private void addTestBloodUnitToDatabase(String id, String donorName, String bloodType, int volumeML,
 			LocalDate expiryDate) {
 
 		mongoClient.getDatabase(DB_NAME).getCollection(BLOOD_UNIT_COLLECTION)
 				.insertOne(new Document().append("id", id).append("donorName", donorName).append("bloodType", bloodType)
 						.append("volumeML", volumeML).append("expiryDate", expiryDate.toString()));
+	}
+
+	private void removeTestBloodUnitFromDatabase(String id) {
+
+		mongoClient.getDatabase(DB_NAME).getCollection(BLOOD_UNIT_COLLECTION).deleteOne(Filters.eq("id", id));
 	}
 }
