@@ -189,6 +189,23 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 						.append("volumeML", volumeML).append("expiryDate", expiryDate.toString()));
 	}
 
+	@Test
+	@GUITest
+	public void testAddReservationWithDuplicateIdShouldShowError() {
+
+		window.list("bloodUnitsList").clickItem(Pattern.compile(".*" + BLOOD_UNIT_FIXTURE_1_DONOR + ".*"));
+
+		window.textBox("reservationIdTextBox").enterText(RESERVATION_FIXTURE_1_ID);
+
+		window.textBox("reservationBloodUnitIdTextBox").enterText(BLOOD_UNIT_FIXTURE_1_ID);
+
+		window.textBox("requestingWardNameTextBox").enterText("Careggi Ospedale");
+
+		window.button(JButtonMatcher.withText("Add Reservation")).click();
+
+		assertThat(window.label("errorMessageLabel").text()).isNotEmpty();
+	}
+
 	private void removeTestBloodUnitFromDatabase(String id) {
 
 		mongoClient.getDatabase(DB_NAME).getCollection(BLOOD_UNIT_COLLECTION).deleteOne(Filters.eq("id", id));
