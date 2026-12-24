@@ -42,6 +42,12 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 	private static final String BLOOD_UNIT_FIXTURE_2_ID = "2";
 	private static final String BLOOD_UNIT_FIXTURE_2_DONOR = "Ramiz";
 
+	private static final String RESERVATION_FIXTURE_1_ID = "res1";
+	private static final String RESERVATION_FIXTURE_1_WARD = "Careggi Ospedale";
+
+	private static final String RESERVATION_FIXTURE_2_ID = "res2";
+	private static final String RESERVATION_FIXTURE_2_WARD = "Santa Maria Nuova";
+
 	@ClassRule
 	public static final MongoDBContainer mongo = new MongoDBContainer("mongo:4.4.18");
 
@@ -60,6 +66,10 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 
 		addTestBloodUnitToDatabase(BLOOD_UNIT_FIXTURE_2_ID, BLOOD_UNIT_FIXTURE_2_DONOR, "O-", 500,
 				LocalDate.of(2027, 07, 20));
+
+		addTestReservationToDatabase(RESERVATION_FIXTURE_1_ID, BLOOD_UNIT_FIXTURE_1_ID, RESERVATION_FIXTURE_1_WARD);
+
+		addTestReservationToDatabase(RESERVATION_FIXTURE_2_ID, BLOOD_UNIT_FIXTURE_2_ID, RESERVATION_FIXTURE_2_WARD);
 
 		application("ast.blood.donation.mgmt.app.swing.BloodDonationMGMTSwingApp")
 				.withArgs("--mongo-host=" + containerIpAddress, "--mongo-port=" + mappedPort, "--db-name=" + DB_NAME,
@@ -145,6 +155,17 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 				BLOOD_UNIT_FIXTURE_1_DONOR);
 	}
 
+	@Test
+	@GUITest
+	public void testOnStartAllReservationsAreShown() {
+
+		assertThat(window.list("reservationsList").contents())
+				.anySatisfy(e -> assertThat(e).contains(RESERVATION_FIXTURE_1_ID, RESERVATION_FIXTURE_1_WARD));
+
+		assertThat(window.list("reservationsList").contents())
+				.anySatisfy(e -> assertThat(e).contains(RESERVATION_FIXTURE_2_ID, RESERVATION_FIXTURE_2_WARD));
+	}
+
 	private void addTestBloodUnitToDatabase(String id, String donorName, String bloodType, int volumeML,
 			LocalDate expiryDate) {
 
@@ -156,5 +177,11 @@ public class BloodDonationMGMTAppE2E extends AssertJSwingJUnitTestCase {
 	private void removeTestBloodUnitFromDatabase(String id) {
 
 		mongoClient.getDatabase(DB_NAME).getCollection(BLOOD_UNIT_COLLECTION).deleteOne(Filters.eq("id", id));
+	}
+
+	private void addTestReservationToDatabase(String id, String bloodUnitId, String requestingWardName) {
+
+		mongoClient.getDatabase(DB_NAME).getCollection(RESERVATION_COLLECTION).insertOne(new Document().append("id", id)
+				.append("bloodUnitId", bloodUnitId).append("requestingWardName", requestingWardName));
 	}
 }
