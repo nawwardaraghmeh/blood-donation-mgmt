@@ -18,4 +18,4 @@ jobs:
           java-version: '21'
 
       - name: Build with Maven
-        run: mvn clean verify
+        run: xvfb-run mvn clean verify
