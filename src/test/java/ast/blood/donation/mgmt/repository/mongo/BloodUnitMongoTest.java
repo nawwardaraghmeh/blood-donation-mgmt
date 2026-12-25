@@ -59,7 +59,7 @@ public class BloodUnitMongoTest {
 
 	@Test
 	public void testFindAllWhenDatabaseIsEmpty() {
-		assertThat(bloodUnitRepo.findAll().isEmpty());
+		assertThat(bloodUnitRepo.findAll()).isEmpty();
 	}
 
 	@Test
@@ -98,7 +98,7 @@ public class BloodUnitMongoTest {
 	public void testDelete() {
 		addTestBloodUnitToDatabse("1", "Robin", "AB+", 450, LocalDate.of(2030, 01, 01));
 		bloodUnitRepo.deleteById("1");
-		assertThat(readAllBloodUnitsFromDatabase().isEmpty());
+		assertThat(readAllBloodUnitsFromDatabase()).isEmpty();
 	}
 
 	private void addTestBloodUnitToDatabse(String id, String donorName, String bloodType, int volumeML,
