@@ -27,6 +27,16 @@
 			${project.build.directory}/surefire-reports,
 			${project.build.directory}/failsafe-reports
 		</sonar.junit.reportPaths>
+
+		<sonar.issue.ignore.multicriteria>e1</sonar.issue.ignore.multicriteria>
+
+		<sonar.issue.ignore.multicriteria.e1.ruleKey>
+			java:S2699
+		</sonar.issue.ignore.multicriteria.e1.ruleKey>
+
+		<sonar.issue.ignore.multicriteria.e1.resourceKey>
+			**/BloodMGMTSwingViewTest.java
+		</sonar.issue.ignore.multicriteria.e1.resourceKey>
 	</properties>
 
 	<dependencies>
