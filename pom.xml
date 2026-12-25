@@ -17,6 +17,16 @@
 		<maven.compiler.target>21</maven.compiler.target>
 
 		<testcontainers.version>1.21.4</testcontainers.version>
+
+		<sonar.coverage.exclusions>
+			**/model/*.*,
+			**/app/swing/*.*
+		</sonar.coverage.exclusions>
+
+		<sonar.junit.reportPaths>
+			${project.build.directory}/surefire-reports,
+			${project.build.directory}/failsafe-reports
+		</sonar.junit.reportPaths>
 	</properties>
 
 	<dependencies>
@@ -100,6 +110,12 @@
 					<groupId>org.jacoco</groupId>
 					<artifactId>jacoco-maven-plugin</artifactId>
 					<version>0.8.16</version>
+					<configuration>
+						<excludes>
+							<exclude>**/model/*.*</exclude>
+							<exclude>**/app/swing/*</exclude>
+						</excludes>
+					</configuration>
 					<executions>
 						<execution>
 							<goals>
@@ -120,6 +136,11 @@
 							<version>2.3.1</version>
 						</dependency>
 					</dependencies>
+				</plugin>
+				<plugin>
+					<groupId>org.sonarsource.scanner.maven</groupId>
+					<artifactId>sonar-maven-plugin</artifactId>
+					<version>3.8.0.2131</version>
 				</plugin>
 			</plugins>
 		</pluginManagement>
