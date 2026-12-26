@@ -11,3 +11,7 @@
 [![Security issues](https://sonarcloud.io/api/project_badges/measure?project=ast%3Ablood-donation-mgmt&metric=software_quality_security_issues&token=c979feeb4ec58691ac3ed805f9e4352e1df12690)](https://sonarcloud.io/summary/new_code?id=ast%3Ablood-donation-mgmt)
 [![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=ast%3Ablood-donation-mgmt&metric=sqale_index&token=c979feeb4ec58691ac3ed805f9e4352e1df12690)](https://sonarcloud.io/summary/new_code?id=ast%3Ablood-donation-mgmt)
 [![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=ast%3Ablood-donation-mgmt&metric=sqale_rating&token=c979feeb4ec58691ac3ed805f9e4352e1df12690)](https://sonarcloud.io/summary/new_code?id=ast%3Ablood-donation-mgmt)
+
+# Blood Donation Management System
+
+A simple system designed to manage blood donations and reservations. The system allows users to add new blood units by providing information, like blood unit ID, donor name, and expiry date. It also allows them to delete blood units. Similarly, users can add a reservation by selecting the blood unit and entering the reservation ID and requesting ward name. And, just like the blood unit, they can also delete the reservation. 
