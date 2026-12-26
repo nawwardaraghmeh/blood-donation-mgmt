@@ -152,6 +152,25 @@
 					<artifactId>sonar-maven-plugin</artifactId>
 					<version>3.8.0.2131</version>
 				</plugin>
+				<plugin>
+					<groupId>org.pitest</groupId>
+					<artifactId>pitest-maven</artifactId>
+					<version>1.15.2</version>
+					<configuration>
+						<targetClasses>
+							<param>ast.blood.donation.mgmt.controller.*</param>
+							<param>ast.blood.donation.mgmt.repository.mongo.*</param>
+						</targetClasses>
+						<targetTests>
+							<param>ast.blood.donation.mgmt.controller.*Test</param>
+							<param>ast.blood.donation.mgmt.repository.mongo.*Test</param>
+						</targetTests>
+						<mutators>
+							<mutator>STRONGER</mutator>
+						</mutators>
+						<mutationThreshold>100</mutationThreshold>
+					</configuration>
+				</plugin>
 			</plugins>
 		</pluginManagement>
 		<plugins>
